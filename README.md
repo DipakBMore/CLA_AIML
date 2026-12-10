@@ -13,6 +13,7 @@ Python exercises that run in the browser, and narrated videos for each topic.
 | `scripts/stage0_videos.py` | Builds the four Stage 0 videos. |
 | `scripts/make_lr_video.py` | The first, silent linear regression video. |
 | `scripts/stage1_videos.py` | Builds the six Stage 1 videos. |
+| `scripts/matrix_video.py`, `scripts/build_math_videos.py` | The matrices video and the worked-example scenes added to all math videos. |
 | `scripts/voicestats.py` | Measures pitch, pace and pauses of a WAV file (used to match the narration voice). |
 | `start-studio.bat`, `start-studio.sh` | Start a local web server and open the studio. |
 
@@ -57,4 +58,10 @@ Version 1.2
 - Linear regression: complete, with simulation, quiz, code and lecture video.
 - Stages 2–3 topics: introductions are in place; full modules are planned.
 
-Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1).
+Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1), 1.3 (Matrices in detail with an operations simulation; worked examples with solutions in every math video).
+
+## Content standard for math videos
+
+Every mathematics video includes at least one worked example: a problem on screen, the steps
+shown one at a time, and the final answer, so learners can follow the calculation.
+Scripts for new math videos should follow this pattern (see `scripts/build_math_videos.py`).

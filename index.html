@@ -76,6 +76,15 @@ table.cmp th{text-align:left;color:#c4b5fd;padding:8px;border-bottom:1px solid v
 table.cmp td{padding:8px;color:#cbd5e1;border-bottom:1px solid rgba(148,163,184,.1)}
 .steps{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .steps span{background:linear-gradient(90deg,#22d3ee,#a855f7);color:#fff;font-weight:700;font-size:13px;padding:9px 14px;border-radius:999px;box-shadow:0 8px 20px -10px #a855f7}
+.mxbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mxbtns button.on{outline:2px solid #f472b6}
+.mxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+table.mxt{border-collapse:separate;border-spacing:4px}
+table.mxt td{border:1px solid rgba(148,163,184,.4);border-radius:8px;padding:6px 10px;text-align:center;min-width:44px;color:#e2e8f0;background:rgba(255,255,255,.03)}
+table.mxt td input{width:64px;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px;text-align:center}
+table.mxt td.soft{background:rgba(251,191,36,.18);border-color:#fbbf24}
+table.mxt td.hit{background:linear-gradient(135deg,#22d3ee,#a855f7);color:#fff;font-weight:700}
+.mxexp{background:rgba(255,255,255,.04);border-radius:10px;padding:10px;color:#e2e8f0;line-height:1.6}
 
 .tree{font-size:15px;line-height:1.5;color:#e2e8f0;overflow-x:auto}
 .tree ul{list-style:none;margin:0;padding-left:26px;position:relative}
@@ -500,6 +509,143 @@ for step in range(1, 21):
   output:'step  5: w = 2.0170, loss = 0.966368\nstep 10: w = 2.6779, loss = 0.103763\nstep 15: w = 2.8944, loss = 0.011141\nstep 20: w = 2.9654, loss = 0.001196'
 };
 
+
+// ---------- Matrices simulation ----------
+const MX={A:[[1,2],[3,4]],B:[[0,1],[1,0]],op:'mul',sel:[0,0],k:2};
+function mxMul(A,B){return A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));}
+function mxFmt(v){return Number.isInteger(v)?String(v):String(Math.round(v*1000)/1000);}
+function mxTable(M,cls){
+  return '<table class="mxt">'+M.map((r,i)=>'<tr>'+r.map((v,j)=>'<td data-i="'+i+'" data-j="'+j+'" class="'+(cls?cls(i,j):'')+'">'+mxFmt(v)+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+function mxInputs(name){
+  const el=document.getElementById('mx'+name);
+  el.innerHTML='<table class="mxt">'+MX[name].map((r,i)=>'<tr>'+r.map((v,j)=>'<td><input type="number" step="any" data-n="'+name+'" data-i="'+i+'" data-j="'+j+'" value="'+v+'"></td>').join('')+'</tr>').join('')+'</table>';
+  el.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{
+    MX[name][+inp.dataset.i][+inp.dataset.j]=parseFloat(inp.value)||0;mxRefresh();});
+}
+function mxSetInputs(){['A','B'].forEach(n=>{document.querySelectorAll('input[data-n="'+n+'"]').forEach(inp=>{inp.value=MX[n][+inp.dataset.i][+inp.dataset.j];});});}
+function mxShade(){
+  // highlight row i of A and column j of B for the chosen result cell
+  const [si,sj]=MX.sel;
+  document.querySelectorAll('#mxA td').forEach(td=>{td.classList.toggle('soft',MX.op==='mul'&&+td.dataset.i===si);});
+  document.querySelectorAll('#mxB td').forEach(td=>{td.classList.toggle('soft',MX.op==='mul'&&+td.dataset.j===sj);});
+}
+function mxRefresh(){
+  const A=MX.A,B=MX.B,op=MX.op;let R=null,exp='',tbl='';
+  if(op==='add'){R=A.map((r,i)=>r.map((v,j)=>v+B[i][j]));
+    exp='<b>Add:</b> each result entry is the sum of the entries in the same position. Top-left: '+A[0][0]+' + '+B[0][0]+' = '+mxFmt(R[0][0])+'.';
+  } else if(op==='scale'){R=A.map(r=>r.map(v=>MX.k*v));
+    exp='<b>Scalar multiply:</b> every entry of A is multiplied by k = '+MX.k+'. Top-left: '+MX.k+' × '+A[0][0]+' = '+mxFmt(R[0][0])+'.';
+  } else if(op==='mul'){R=mxMul(A,B);const [i,j]=MX.sel;
+    exp='<b>Row '+(i+1)+' of A · column '+(j+1)+' of B:</b> '+A[i][0]+' × '+B[0][j]+' + '+A[i][1]+' × '+B[1][j]+' = '+mxFmt(R[i][j])+'. Click any result cell to see its calculation.';
+  } else if(op==='t'){R=A[0].map((_,j)=>A.map(r=>r[j]));
+    exp='<b>Transpose:</b> rows become columns. The entry '+A[0][1]+' from row 1, column 2 moves to row 2, column 1.';
+  } else if(op==='inv'){const a=A[0][0],b=A[0][1],c=A[1][0],d=A[1][1],det=a*d-b*c;
+    if(det===0){exp='<b>No inverse:</b> det = '+a+'·'+d+' − '+b+'·'+c+' = 0. The columns point along one line, so space is squashed and cannot be undone.';R=null;}
+    else{R=[[d/det,-b/det],[-c/det,a/det]];
+      const chk=mxMul(A,R);
+      exp='<b>Determinant:</b> det = '+a+'·'+d+' − '+b+'·'+c+' = '+mxFmt(det)+'. Inverse = (1/det) × [[d, −b], [−c, a]]. Check: A × A⁻¹ = [['+mxFmt(chk[0][0])+', '+mxFmt(chk[0][1])+'], ['+mxFmt(chk[1][0])+', '+mxFmt(chk[1][1])+']] = I.';}
+  }
+  const cls=(op==='mul')?((i,j)=>(i===MX.sel[0]&&j===MX.sel[1])?'hit':''):null;
+  document.getElementById('mxR').innerHTML=R?mxTable(R,cls):'<p>No inverse</p>';
+  document.getElementById('mxexp').innerHTML=exp;
+  mxShade();
+  document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===op));
+  document.getElementById('mxkrow').style.display=(op==='scale')?'block':'none';
+  mxDraw(A);
+}
+function mxDraw(A){
+  const c=document.getElementById('mxc'); if(!c) return;
+  const g=c.getContext('2d'),W=c.width,H=c.height,S=32,cx=W/2,cy=H/2;
+  const P=(x,y)=>[cx+S*(A[0][0]*x+A[0][1]*y), cy-S*(A[1][0]*x+A[1][1]*y)];
+  g.clearRect(0,0,W,H); g.fillStyle='#020617'; g.fillRect(0,0,W,H);
+  g.strokeStyle='#1e293b'; g.lineWidth=1;
+  for(let n=-5;n<=5;n++){
+    let a=P(n,-5),b=P(n,5); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+    a=P(-5,n); b=P(5,n); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+  }
+  const sq=[P(0,0),P(1,0),P(1,1),P(0,1)];
+  g.beginPath(); g.moveTo(sq[0][0],sq[0][1]); sq.slice(1).forEach(p=>g.lineTo(p[0],p[1])); g.closePath();
+  g.fillStyle='rgba(56,189,248,0.25)'; g.fill();
+  const arrow=(from,to,col,label)=>{
+    g.strokeStyle=col; g.fillStyle=col; g.lineWidth=3;
+    g.beginPath(); g.moveTo(from[0],from[1]); g.lineTo(to[0],to[1]); g.stroke();
+    const ang=Math.atan2(to[1]-from[1],to[0]-from[0]);
+    g.beginPath(); g.moveTo(to[0],to[1]);
+    g.lineTo(to[0]-10*Math.cos(ang-0.4),to[1]-10*Math.sin(ang-0.4));
+    g.lineTo(to[0]-10*Math.cos(ang+0.4),to[1]-10*Math.sin(ang+0.4)); g.closePath(); g.fill();
+    g.font='13px sans-serif'; g.fillText(label,to[0]+6,to[1]-6);
+  };
+  arrow(P(0,0),P(1,0),'#f472b6','column 1');
+  arrow(P(0,0),P(0,1),'#4ade80','column 2');
+  g.fillStyle='#cbd5e1'; g.font='13px sans-serif';
+  g.fillText('Grid after applying A. Blue area = unit square. Area scale = |det A| = '+mxFmt(Math.abs(A[0][0]*A[1][1]-A[0][1]*A[1][0])),12,H-12);
+}
+function matrixSimInit(){
+  mxInputs('A'); mxInputs('B');
+  const r=document.getElementById('mxR');
+  r.addEventListener('click',e=>{const td=e.target.closest('td'); if(td&&MX.op==='mul'){MX.sel=[+td.dataset.i,+td.dataset.j];mxRefresh();}});
+  document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{MX.op=b.dataset.op;mxRefresh();});
+  document.getElementById('mxk').oninput=e=>{MX.k=+e.target.value;document.getElementById('mxkv').textContent=MX.k;mxRefresh();};
+  document.getElementById('mxId').onclick=()=>{MX.A=[[1,0],[0,1]];mxSetInputs();mxRefresh();};
+  document.getElementById('mxRand').onclick=()=>{MX.A=MX.A.map(row=>row.map(()=>Math.floor(Math.random()*7)-3));mxSetInputs();mxRefresh();};
+  mxRefresh();
+}
+const MATRIX_SIM='<p>Change the numbers in A and B, then pick an operation. Click a result cell in the multiply view to see which row and column produced it.</p>\n<div class="mxbtns">\n  <button data-op="add">A + B</button>\n  <button data-op="scale">k × A</button>\n  <button data-op="mul">A × B</button>\n  <button data-op="t">Transpose Aᵀ</button>\n  <button data-op="inv">Determinant and inverse</button>\n</div>\n<div id="mxkrow" style="display:none;margin:8px 0"><label>k = <span id="mxkv">2</span></label>\n  <input id="mxk" type="range" min="-3" max="3" step="1" value="2"></div>\n<div class="mxgrid">\n  <div><b>A</b><div id="mxA"></div></div>\n  <div><b>B</b><div id="mxB"></div></div>\n  <div><b>Result</b><div id="mxR"></div></div>\n</div>\n<p id="mxexp" class="mxexp"></p>\n<div class="mxbtns"><button id="mxId" class="alt">Set A to identity</button> <button id="mxRand" class="alt">Random A</button></div>\n<p><b>What A does to space</b></p>\n<canvas id="mxc" width="420" height="360" style="background:#020617;border-radius:10px;max-width:100%"></canvas>';
+const MATRIX={
+  id:'matrices',name:'Matrices in detail',stage:1,status:'ready',
+  prereq:['Linear algebra'],
+  next:['Linear regression','Calculus'],
+  video:'videos/matrices.mp4',
+  sim:false,
+  simHtml:MATRIX_SIM,
+  simInit:matrixSimInit,
+  theory:[
+    {h:'What a matrix is',p:'A matrix is a rectangular table of numbers in rows and columns. A matrix with m rows and n columns is called m × n. For example, A = [[1, 2], [3, 4]] is 2 × 2. The entry in row i, column j is written aᵢⱼ, so a₂₁ = 3.'},
+    {h:'Special matrices',p:'A square matrix has the same number of rows and columns. The identity matrix I has 1s on the diagonal and 0s elsewhere: [[1, 0], [0, 1]]. Multiplying by I changes nothing. A zero matrix contains only zeros. A symmetric matrix equals its own transpose.'},
+    {h:'Addition',p:'Only matrices of the same shape can be added. Add entry by entry: [[1, 2], [3, 4]] + [[0, 1], [1, 0]] = [[1, 3], [4, 4]].'},
+    {h:'Scalar multiplication',p:'Multiply every entry by the same number: 2 × [[1, 2], [3, 4]] = [[2, 4], [6, 8]].'},
+    {h:'Matrix multiplication',p:'To find entry (i, j) of AB, take row i of A and column j of B, multiply matching entries, and add. Example with A = [[1, 2], [3, 4]] and B = [[0, 1], [1, 0]]: entry (1, 1) = 1×0 + 2×1 = 2, and entry (1, 2) = 1×1 + 2×0 = 1. Altogether AB = [[2, 1], [4, 3]].'},
+    {h:'The shape rule',p:'You can multiply an m × n matrix by an n × p matrix. The inner numbers must match (n and n), and the result has shape m × p. So (2 × 3) times (3 × 4) gives a 2 × 4 matrix, and (2 × 3) times (2 × 3) is not allowed.'},
+    {h:'Order matters',p:'In general AB ≠ BA. With the same A and B, BA = [[3, 4], [1, 2]], which is different from AB = [[2, 1], [4, 3]]. Always keep track of the order.'},
+    {h:'Transpose',p:'The transpose Aᵀ turns rows into columns: [[1, 2], [3, 4]] becomes [[1, 3], [2, 4]]. Useful rule: (AB)ᵀ = BᵀAᵀ, with the order reversed.'},
+    {h:'Matrix times vector',p:'A times a vector x combines the columns of A, weighted by the entries of x. With A = [[1, 2], [3, 4]] and x = [1, 1]: 1 × (column 1) + 1 × (column 2) = [1, 3] + [2, 4] = [3, 7]. Models use this to apply many weights at once.'},
+    {h:'Geometric meaning',p:'A matrix moves every point of space. The columns show where the two basic arrows go. For A = [[1, 2], [3, 4]], the arrow (1, 0) moves to (1, 3), and (0, 1) moves to (2, 4). The grid in the simulation bends and stretches accordingly.'},
+    {h:'Determinant',p:'The determinant of [[a, b], [c, d]] is ad − bc. For A it is 1×4 − 2×3 = −2. Its size tells you how much areas scale. A determinant of 0 means space is squashed onto a line, so the matrix has no inverse.'},
+    {h:'Inverse',p:'The inverse A⁻¹ undoes A, so A⁻¹A = I. For a 2 × 2 matrix, A⁻¹ = (1 / (ad − bc)) × [[d, −b], [−c, a]]. For A: A⁻¹ = [[−2, 1], [1.5, −0.5]]. Check: A × A⁻¹ = I.'},
+    {h:'Common mistakes',p:'Check the shapes before multiplying. AB is usually not BA. You cannot divide by a matrix; use its inverse instead, and only if the determinant is not zero.'}
+  ],
+  quiz:[
+    {q:'With A = [[1, 2], [3, 4]] and B = [[0, 1], [1, 0]], what is entry (1, 2) of AB?',opts:['1','2','4'],a:0,why:'Row 1 of A is [1, 2] and column 2 of B is [1, 0]. So 1×1 + 2×0 = 1.'},
+    {q:'If A is 2 × 3 and B is 3 × 4, what shape is AB?',opts:['3 × 3','2 × 4','4 × 2'],a:1,why:'The inner 3s match, and the outer sizes give 2 × 4.'},
+    {q:'What does det(A) = 0 tell you?',opts:['The matrix has an inverse','Space is squashed onto a line, so no inverse exists','The matrix is the identity'],a:1,why:'A zero determinant means the transformation loses a dimension, so it cannot be undone.'}
+  ],
+  code:String.raw`import numpy as np
+
+A = np.array([[1, 2],
+              [3, 4]])
+B = np.array([[0, 1],
+              [1, 0]])
+
+print("A + B =")
+print(A + B)
+print("2 * A =")
+print(2 * A)
+print("A @ B =")
+print(A @ B)
+print("B @ A =")
+print(B @ A)
+print("A transposed =")
+print(A.T)
+print("det(A) =", round(np.linalg.det(A), 3))
+print("inverse of A =")
+print(np.round(np.linalg.inv(A), 3))
+print("A @ inverse(A) =")
+print(np.round(A @ np.linalg.inv(A), 3))
+`,
+  output:'A + B =\n[[1 3]\n [4 4]]\n2 * A =\n[[2 4]\n [6 8]]\nA @ B =\n[[2 1]\n [4 3]]\nB @ A =\n[[3 4]\n [1 2]]\nA transposed =\n[[1 3]\n [2 4]]\ndet(A) = -2.0\ninverse of A =\n[[-2.   1. ]\n [ 1.5 -0.5]]\nA @ inverse(A) =\n[[1. 0.]\n [0. 1.]]'
+};
+
 function planned(id,name,stage,prereq,next){return{id,name,stage,status:'planned',prereq,next};}
 const STAGES=[
   {id:0,name:'Foundations',topics:[
@@ -510,6 +656,7 @@ const STAGES=[
   ]},
   {id:1,name:'Mathematics for ML',topics:[
     LINALG,
+    MATRIX,
     CALC,
     PROB,
     DIST,
@@ -686,7 +833,7 @@ function connections(t){
 const SCOL=['#22d3ee','#a78bfa','#f472b6','#fb923c'];
 function renderNav(activeId){
   document.getElementById('nav').innerHTML=
-    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.2</span></div>'+
+    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.3</span></div>'+
     `<button style="--c:#c084fc" class="${activeId==='home'?'active':''}" onclick="location.hash='home'">🏠 Start here: AI and ML basics</button>`+
     STAGES.map(s=>`<h3 style="--c:${SCOL[s.id]}">Stage ${s.id}: ${s.name}</h3>`+
       s.topics.map(t=>`<button style="--c:${SCOL[t.stage]}" class="${t.id===activeId?'active':''}${t.status==='ready'?'':' soon'}" onclick="location.hash='${t.id}'">${t.name}${t.status==='ready'?'':' (planned)'}</button>`).join('')
@@ -813,6 +960,8 @@ function render(){
     </div>
 
 `:''}
+    ${t.simHtml?`<h2>Interactive simulation</h2><div class="card">${t.simHtml}</div>`:''}
+
     <h2>Video lesson</h2>
     <div class="card"><video id="lessonvid" controls preload="metadata" width="100%" src="${t.video}"></video><p id="vidmsg" style="display:none;color:#fbbf24;margin:10px 0 0">The video file could not be found. Keep the folder layout from the download: index.html and the videos folder must sit side by side. On Windows, double-click start-studio.bat to open the studio through a local server, then pick the topic again.</p></div>
 
@@ -830,6 +979,7 @@ function render(){
     <h2>Connections</h2>${connections(t)}`;
 
   if(t.sim) setupSim();
+  if(t.simInit) t.simInit();
   renderQuiz(t);
   const lv=document.getElementById('lessonvid');
   if(lv) lv.addEventListener('error',()=>{document.getElementById('vidmsg').style.display='block';});
