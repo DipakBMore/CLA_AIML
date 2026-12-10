@@ -51,17 +51,34 @@ The scripts were written in a Linux sandbox, so the default paths are placeholde
 
 ## Course status
 
-Version 1.2
+Version 1.5
 
 - Stage 0 (Foundations): computer literacy and Git, Python, NumPy/pandas/Matplotlib, data cleaning. Complete, with videos.
+- Interactive simulation for every ready topic (Git, Python, pandas, cleaning, vectors, calculus, probability, distributions, statistics, gradient descent).
 - Stage 1 (Mathematics): linear algebra, calculus, probability, common distributions, statistics, optimisation basics. Complete, with videos.
 - Linear regression: complete, with simulation, quiz, code and lecture video.
 - Stages 2–3 topics: introductions are in place; full modules are planned.
 
-Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1), 1.3 (Matrices in detail with an operations simulation; worked examples with solutions in every math video), 1.4 (matrix simulation for any size from 1×1 to 4×4, with 14 operations: add, subtract, scalar, entrywise product, transpose, multiply, Kronecker product, determinant with steps, inverse, trace, power, solve, rank and properties).
+Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1), 1.3 (Matrices in detail with an operations simulation; worked examples with solutions in every math video), 1.4 (matrix simulation for any size from 1×1 to 4×4, with 14 operations: add, subtract, scalar, entrywise product, transpose, multiply, Kronecker product, determinant with steps, inverse, trace, power, solve, rank and properties). 1.5: every ready topic has a PDF-style explanation (definition, notation, types, step-by-step numeric examples, traps, real-world uses, what comes next, with matrices and vectors in bracket form) and an interactive simulation.
 
 ## Content standard for math videos
 
 Every mathematics video includes at least one worked example: a problem on screen, the steps
 shown one at a time, and the final answer, so learners can follow the calculation.
 Scripts for new math videos should follow this pattern (see `scripts/build_math_videos.py`).
+
+## Content standard for all topics
+
+Every topic in the studio follows the same structure, modelled on the reference matrix PDF:
+
+1. Definition and purpose, in plain words.
+2. Notation, with matrices and vectors shown in bracket form and equations displayed.
+3. A types or variants table where the topic has them.
+4. Step-by-step worked examples with real numbers and the answer at each step.
+5. Common traps and mistakes.
+6. Real-world uses.
+7. What comes next.
+
+Every topic also includes an interactive simulation the learner can change (sliders, buttons, or
+step-through runs) that shows the result update. New topics must follow this standard, and math
+topics must also include a video with worked examples (see the math video standard above).
