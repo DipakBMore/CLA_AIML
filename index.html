@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML Learning Studio</title>
+<style>
+:root{--bg:#070b1a;--panel:rgba(17,24,39,.72);--line:rgba(148,163,184,.18);--txt:#e5e7eb;--muted:#94a3b8;--c:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;color:var(--txt);height:100vh;display:flex;
+  background:radial-gradient(1200px 700px at 90% -10%,rgba(168,85,247,.25),transparent 60%),
+             radial-gradient(900px 600px at -10% 110%,rgba(34,211,238,.20),transparent 60%),
+             linear-gradient(135deg,#070b1a 0%,#0b1230 50%,#120a24 100%);background-attachment:fixed}
+nav{width:300px;overflow:auto;padding:18px 14px;background:rgba(10,15,30,.78);backdrop-filter:blur(10px);
+  border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.35)}
+nav .brand{font-size:19px;font-weight:800;margin:4px 6px 14px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6,#fb923c);
+  -webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:shine 6s linear infinite}
+nav h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:18px 6px 6px;color:var(--c);font-weight:800}
+nav button{display:flex;align-items:center;width:100%;text-align:left;background:transparent;border:0;color:#cbd5e1;
+  padding:8px 10px 8px 12px;border-radius:10px;cursor:pointer;font-size:13px;margin:2px 0;transition:all .2s ease;
+  border-left:3px solid var(--c)}
+nav button:hover{background:linear-gradient(90deg,rgba(255,255,255,.08),transparent);color:#fff;transform:translateX(3px)}
+nav button.active{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 35%,transparent),transparent);color:#fff;font-weight:600;box-shadow:0 0 18px -6px var(--c)}
+nav button.soon{color:#64748b}
+main{flex:1;overflow:auto;padding:30px 40px;max-width:1120px;animation:fadeUp .5s ease both}
+h1{margin:0 0 8px;font-size:34px;font-weight:800;background:linear-gradient(90deg,#60a5fa,#c084fc,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:30px 0 10px;font-size:18px;font-weight:700;color:#7dd3fc;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:6px;height:18px;border-radius:4px;background:linear-gradient(#22d3ee,#a78bfa)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0;
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.6);backdrop-filter:blur(8px);transition:transform .2s ease,box-shadow .2s ease;animation:fadeUp .45s ease both}
+.card:hover{transform:translateY(-2px);box-shadow:0 16px 40px -14px rgba(96,165,250,.35)}
+.card p{margin:6px 0;line-height:1.65;color:#cbd5e1}
+.card b{color:#f0abfc}
+textarea{width:100%;height:300px;background:#030712;color:#e2e8f0;border:1px solid rgba(96,165,250,.35);border-radius:12px;padding:14px;
+  font-family:Consolas,Menlo,monospace;font-size:13.5px;line-height:1.5;outline:none;transition:border .2s,box-shadow .2s}
+textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.25)}
+pre{background:linear-gradient(180deg,#030712,#050b1d);border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;
+  min-height:56px;font-family:Consolas,Menlo,monospace;font-size:13.5px;color:#a7f3d0;margin:12px 0 0}
+button{font-family:inherit}
+button.run{background:linear-gradient(90deg,#22d3ee,#6366f1,#a855f7);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:700;
+  cursor:pointer;margin-right:10px;box-shadow:0 8px 22px -8px rgba(99,102,241,.8);transition:transform .15s ease,filter .2s}
+button.run:hover{transform:translateY(-2px) scale(1.03);filter:brightness(1.1)}
+button.alt{background:rgba(51,65,85,.6);color:#e2e8f0;border:1px solid var(--line);border-radius:999px;padding:9px 18px;cursor:pointer;margin-right:10px;transition:all .2s}
+button.alt:hover{background:linear-gradient(90deg,#f472b6,#fb923c);color:#fff;border-color:transparent}
+input[type=range]{width:100%;margin:6px 0 16px;accent-color:#a78bfa;height:6px}
+label{display:block;font-size:14px;color:#cbd5e1;margin-top:6px}
+label span{color:#fbbf24;font-weight:700}
+label input[type=radio]{margin-right:10px;accent-color:#22d3ee}
+.quizlabel{padding:8px 12px;border-radius:10px;margin:4px 0;transition:background .2s}
+.quizlabel:hover{background:rgba(167,139,250,.12)}
+.row{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+canvas{box-shadow:0 0 0 1px var(--line),0 14px 40px -16px rgba(34,211,238,.35)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin:4px 8px 4px 0;
+  background:linear-gradient(90deg,rgba(34,211,238,.18),rgba(168,85,247,.18));color:#c4b5fd;border:1px solid rgba(168,85,247,.35)}
+.tag.ok{background:linear-gradient(90deg,rgba(16,185,129,.25),rgba(34,197,94,.15));color:#86efac;border-color:rgba(34,197,94,.45);animation:pulse 2.4s ease-in-out infinite}
+a{color:#38bdf8;text-decoration:none;border-bottom:1px dashed rgba(56,189,248,.5)}
+a:hover{color:#f0abfc;border-color:#f0abfc}
+video{border-radius:14px;background:#000;box-shadow:0 18px 40px -18px rgba(168,85,247,.5)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.35)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+.lead{font-size:16px;color:#cbd5e1;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:10px 0}
+.mini{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px;transition:transform .2s,box-shadow .2s}
+.mini:hover{transform:translateY(-3px);box-shadow:0 12px 26px -12px rgba(34,211,238,.4)}
+.mini b{color:#67e8f9;font-size:15px}
+.mini p{color:#cbd5e1;line-height:1.55;margin:8px 0 0}
+.mini ul{margin:8px 0 0;padding-left:18px;color:#cbd5e1;line-height:1.6}
+.analogy{font-style:italic;color:#fde68a;font-size:15px;margin:4px 0 12px}
+.nest.ai{border-color:rgba(34,211,238,.5);background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(34,211,238,.03))}
+.nest.ml{border-color:rgba(168,85,247,.55);background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(168,85,247,.03))}
+.nest.dl{border-color:rgba(244,114,182,.6);background:linear-gradient(135deg,rgba(244,114,182,.22),rgba(244,114,182,.03))}
+.types .t1{border-top:4px solid #22d3ee}.types .t2{border-top:4px solid #a78bfa}.types .t3{border-top:4px solid #f472b6}.types .t4{border-top:4px solid #fb923c}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th{text-align:left;color:#c4b5fd;padding:8px;border-bottom:1px solid var(--line)}
+table.cmp td{padding:8px;color:#cbd5e1;border-bottom:1px solid rgba(148,163,184,.1)}
+.steps{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.steps span{background:linear-gradient(90deg,#22d3ee,#a855f7);color:#fff;font-weight:700;font-size:13px;padding:9px 14px;border-radius:999px;box-shadow:0 8px 20px -10px #a855f7}
+
+.tree{font-size:15px;line-height:1.5;color:#e2e8f0;overflow-x:auto}
+.tree ul{list-style:none;margin:0;padding-left:26px;position:relative}
+.tree ul::before{content:"";position:absolute;left:10px;top:0;bottom:14px;border-left:2px solid rgba(148,163,184,.35)}
+.tree li{position:relative;padding:4px 0 4px 0}
+.tree li::before{content:"";position:absolute;left:-16px;top:16px;width:16px;border-top:2px solid rgba(148,163,184,.35)}
+.tree .node{display:inline-block;padding:5px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:600}
+.tree .sub{font-weight:400;color:#94a3b8;font-size:13px;margin-left:8px}
+.tree .root{background:linear-gradient(90deg,#22d3ee,#a855f7);border:none;color:#fff;font-size:16px}
+.tree .c-ai{border-color:#22d3ee;color:#67e8f9}
+.tree .c-ml{border-color:#a78bfa;color:#c4b5fd}
+.tree .c-dl{border-color:#f472b6;color:#f9a8d4}
+.tree .c-sup{border-color:#22d3ee;color:#67e8f9}
+.tree .c-uns{border-color:#a78bfa;color:#c4b5fd}
+.tree .c-rl{border-color:#fb923c;color:#fdba74}
+.tree .c-semi{border-color:#f472b6;color:#f9a8d4}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#a855f7);border-radius:9px}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+<script>
+// ---------- sample data for the interactive simulation (deterministic) ----------
+function makeRng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296;};}
+function gauss(r){const u=1-r(),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const R=makeRng(42);
+const DATA=Array.from({length:30},()=>{const x=R()*10;return{x,y:3*x+4+gauss(R)*2};});
+function ols(d){
+  const n=d.length, mx=d.reduce((a,p)=>a+p.x,0)/n, my=d.reduce((a,p)=>a+p.y,0)/n;
+  let sxy=0,sxx=0;
+  for(const p of d){sxy+=(p.x-mx)*(p.y-my);sxx+=(p.x-mx)**2;}
+  const b1=sxy/sxx;
+  return{b1,b0:my-b1*mx};
+}
+const OLS=ols(DATA);
+
+// ---------- curriculum: Stages 0-3 ----------
+const LINREG={
+  id:'linreg',name:'Linear regression',stage:3,status:'ready',
+  prereq:['Linear algebra','Statistics','Optimisation basics'],
+  next:['Regularisation (Ridge, Lasso, Elastic Net)','Logistic regression','Evaluation metrics'],
+  video:'videos/linear_regression.mp4',
+  theory:[
+    {h:'The idea',p:'Linear regression predicts a number from one or more inputs by fitting a straight line (or a plane with several inputs). The model is ŷ = b₀ + b₁x.'},
+    {h:'What "best" means',p:'Each point has a residual: the gap between the actual value y and the prediction ŷ. The best line makes the sum of squared residuals as small as possible.'},
+    {h:'Closed-form solution (OLS)',p:'b₁ = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)² and b₀ = ȳ − b₁·x̄. These formulas give the exact answer in one step.'},
+    {h:'How to judge the fit',p:'R² is the share of variance in y that the model explains: 1 is perfect and 0 means no better than predicting the average. Always inspect the residuals before trusting the model.'},
+    {h:'Common mistakes',p:'Correlation does not prove causation. Extrapolating far beyond the data is unreliable. A single outlier can pull the line strongly.'}
+  ],
+  sim:true,
+  quiz:[
+    {q:'The OLS line minimises…',opts:['the sum of absolute residuals','the sum of squared residuals','the number of misclassified points'],a:1,why:'Least squares minimises the sum of squared residuals.'},
+    {q:'R² = 0.36 means…',opts:['36% of the variance in y is explained by the model','the model is 36% accurate','the slope equals 0.36'],a:0,why:'R² is the share of the variance in y that the model explains.'},
+    {q:'Which residual pattern is a warning sign?',opts:['a random cloud around zero','a clear curve','residuals spread evenly'],a:1,why:'A curve means the relationship is not linear, so the model breaks an assumption.'}
+  ],
+  code:`import numpy as np
+
+rng = np.random.default_rng(42)
+x = rng.uniform(0, 10, 100)
+y = 3 * x + 4 + rng.normal(0, 2, 100)   # truth: slope 3, intercept 4
+
+# 1) Closed-form ordinary least squares
+x_bar, y_bar = x.mean(), y.mean()
+b1 = np.sum((x - x_bar) * (y - y_bar)) / np.sum((x - x_bar) ** 2)
+b0 = y_bar - b1 * x_bar
+
+# 2) Gradient descent on the mean squared error
+b0_gd, b1_gd, lr = 0.0, 0.0, 0.025
+for _ in range(300):
+    e = y - (b0_gd + b1_gd * x)
+    b0_gd += lr * 2 * e.mean()
+    b1_gd += lr * 2 * np.mean(x * e)
+
+print(f"OLS: intercept={b0:.3f}  slope={b1:.3f}")
+print(f"GD : intercept={b0_gd:.3f}  slope={b1_gd:.3f}")
+`,
+  output:`OLS: intercept=3.897  slope=3.015
+GD : intercept=3.797  slope=3.031`
+};
+
+const COMPUTERS={
+  id:'computers',name:'Computer literacy and Git',stage:0,status:'ready',
+  prereq:[],
+  next:['Python programming'],
+  video:'videos/computers.mp4',
+  sim:false,
+  theory:[
+    {h:'Why it matters',p:'Machine learning projects are folders of code, data and results. You need to find files, run programs and keep track of every change.'},
+    {h:'Files and folders',p:'Keep a clear layout: data/ for datasets, notebooks/ for exploration, and src/ for code. Use short names without spaces, such as sales_2026.csv.'},
+    {h:'Paths',p:'An absolute path starts at the root, such as C:\\Users\\you\\ml_project. A relative path starts from the current folder, such as data/sales_2026.csv.'},
+    {h:'The command line',p:'You type commands instead of clicking. cd changes folder, ls (dir on Windows) lists files, python runs a script, and pip installs libraries.'},
+    {h:'Git: version control',p:'Git saves snapshots of your project. Four commands cover most daily work: git status (what changed), git add (stage a change), git commit (save a snapshot with a message) and git log (the history).'},
+    {h:'Branches',p:'A branch is a separate line of work. Try a risky idea on a branch, and merge it back only if it works.'},
+    {h:'Common mistakes',p:'Committing large data files or secrets such as passwords and API keys. List them in a .gitignore file so Git ignores them.'}
+  ],
+  quiz:[
+    {q:'Which command lists the files in the current folder?',opts:['cd','ls','git commit'],a:1,why:'ls (dir on Windows) lists the files in the current folder.'},
+    {q:'What does a Git commit do?',opts:['Uploads your code to the internet automatically','Saves a snapshot of the project with a message','Deletes old files'],a:1,why:'A commit records the state of the project at that moment, with a message explaining the change.'},
+    {q:'Which is the best file name for a dataset?',opts:['My Final Data (v2).csv','sales_2026.csv','SALES 2026 new.csv'],a:1,why:'Short names with no spaces or brackets are safer in code and on the command line.'}
+  ],
+  code:String.raw`from pathlib import Path
+
+project = Path("ml_project")
+(project / "data").mkdir(parents=True, exist_ok=True)
+(project / "notebooks").mkdir(exist_ok=True)
+(project / "data" / "sales_2026.csv").write_text("month,sales\nJan,120\nFeb,135\n")
+(project / "train.py").write_text("print('training...')\n")
+
+for path in sorted(project.rglob("*")):
+    print(path)
+`,
+  output:'ml_project/data\nml_project/data/sales_2026.csv\nml_project/notebooks\nml_project/train.py'
+};
+
+const PYTHON={
+  id:'python',name:'Python programming',stage:0,status:'ready',
+  prereq:['Computer literacy and Git'],
+  next:['NumPy, pandas and Matplotlib'],
+  video:'videos/python.mp4',
+  sim:false,
+  theory:[
+    {h:'Why Python',p:'Python reads almost like English, has a huge set of libraries, and is the standard language for data science and AI.'},
+    {h:'Variables and types',p:'A variable is a name for a value. The common types are int (whole numbers), float (decimals), str (text) and bool (True or False).'},
+    {h:'Lists',p:'A list stores several values in order, such as scores = [72, 85, 90]. scores[0] reads the first item.'},
+    {h:'Loops and conditions',p:'A for loop repeats a step for each item. An if statement runs code only when a condition is true.'},
+    {h:'Functions',p:'A function packages steps under a name so you can reuse them: def average(values): return sum(values) / len(values).'},
+    {h:'Libraries',p:'Install with pip install numpy and import with import numpy as np. Most machine learning work depends on NumPy, pandas, Matplotlib and scikit-learn.'},
+    {h:'Indentation matters',p:'Python uses indentation, the spaces at the start of a line, to show which lines belong to a loop, function or if block.'}
+  ],
+  quiz:[
+    {q:'What type is the value 1.62?',opts:['int','float','str'],a:1,why:'A number with a decimal point is a float.'},
+    {q:'What does this print?  for s in [1, 2]: print(s * 10)',opts:['12','10 and 20 on separate lines','1 2'],a:1,why:'The loop runs twice, printing 10 and then 20.'},
+    {q:'Why does indentation matter in Python?',opts:['It only makes the code look neat','It shows which lines belong to a loop, function or if block','It makes the program run faster'],a:1,why:'Indentation is part of the syntax, so it decides what runs inside each block.'}
+  ],
+  code:String.raw`name = "Asha"
+age = 29
+height_m = 1.62
+
+print(name, age)
+print(type(height_m))
+
+scores = [72, 85, 90]
+for s in scores:
+    print(s * 2)
+
+def average(values):
+    return sum(values) / len(values)
+
+print(average(scores))
+`,
+  output:'Asha 29\n<class \'float\'>\n144\n170\n180\n82.33333333333333'
+};
+
+const PYDATA={
+  id:'pydata',name:'NumPy, pandas and Matplotlib',stage:0,status:'ready',
+  prereq:['Python programming'],
+  next:['Data cleaning and exploration','Linear algebra'],
+  video:'videos/pydata.mp4',
+  sim:false,
+  theory:[
+    {h:'Why these libraries',p:'Almost every data project uses three: NumPy for fast arrays of numbers, pandas for tables, and Matplotlib for charts.'},
+    {h:'NumPy arrays',p:'An array holds numbers of one type in a grid. An operation applies to every element at once, which is much faster than a Python loop.'},
+    {h:'Broadcasting',p:'When shapes differ, NumPy stretches the smaller array to match. A column of 3 numbers plus a row of 4 numbers gives a 3 by 4 grid.'},
+    {h:'pandas DataFrame',p:'A DataFrame is a table with named columns. Load a CSV with pd.read_csv, look at it with df.head(), df.info() and df.describe(), and select a column with df["price"].'},
+    {h:'Filtering rows',p:'Keep only the rows that meet a condition: df[df["price"] > 150].'},
+    {h:'Matplotlib',p:'A scatter plot shows one dot per row, a line plot shows a trend, and a histogram shows how values are spread. Always label the axes and add a title.'}
+  ],
+  quiz:[
+    {q:'Which library holds a fast grid of numbers?',opts:['pandas','NumPy','Matplotlib'],a:1,why:'NumPy arrays are the basis of numerical work in Python.'},
+    {q:'What is a DataFrame?',opts:['A table with named columns','A type of chart','A machine learning model'],a:0,why:'A DataFrame is pandas\' table structure.'},
+    {q:'Which chart shows how values are spread across ranges?',opts:['A histogram','A pie chart with 40 slices','A word cloud'],a:0,why:'A histogram counts how many values fall into each range.'}
+  ],
+  code:String.raw`import numpy as np
+import pandas as pd
+
+a = np.array([[1], [2], [3]])          # column, shape (3, 1)
+b = np.array([10, 20, 30, 40])         # row, shape (4,)
+print(a + b)
+print(a.shape, b.shape, (a + b).shape)
+
+df = pd.DataFrame({
+    "area": [50, 80, 65, 120],
+    "price": [120, 210, 160, 340],
+    "rooms": [2, 3, 2, 4],
+})
+print(df.head())
+print(df.describe().round(1))
+`,
+  output:'[[11 21 31 41]\n [12 22 32 42]\n [13 23 33 43]]\n(3, 1) (4,) (3, 4)\n   area  price  rooms\n0    50    120      2\n1    80    210      3\n2    65    160      2\n3   120    340      4\n        area  price  rooms\ncount    4.0    4.0    4.0\nmean    78.8  207.5    2.8\nstd     30.1   95.7    1.0\nmin     50.0  120.0    2.0\n25%     61.2  150.0    2.0\n50%     72.5  185.0    2.5\n75%     90.0  242.5    3.2\nmax    120.0  340.0    4.0'
+};
+
+const CLEANING={
+  id:'cleaning',name:'Data cleaning and exploration',stage:0,status:'ready',
+  prereq:['NumPy, pandas and Matplotlib'],
+  next:['What machine learning is'],
+  video:'videos/cleaning.mp4',
+  sim:false,
+  theory:[
+    {h:'Why clean data',p:'Models learn whatever patterns are in the data, including errors. Cleaning comes before modelling and often takes most of the project time.'},
+    {h:'Explore first',p:'Look at the shape, the column types and the summary statistics with df.info() and df.describe(). Plot a histogram of each important column to see its spread.'},
+    {h:'Missing values',p:'Find them with df.isna().sum(). You can drop the rows if there are few, fill them with the median or mean, or fill them with a label such as "unknown". Choose based on why the data is missing.'},
+    {h:'Duplicates',p:'Repeated rows count twice and distort results. Remove them with df.drop_duplicates().'},
+    {h:'Inconsistent text',p:'"Pune", " Pune" and "pune" look different to a computer. Standardise them, for example with df["city"].str.strip().str.title().'},
+    {h:'Outliers',p:'Unusually extreme values. Check whether each is an error (an age of 240) or a real but rare case. The IQR rule flags values below Q1 minus 1.5 times the IQR, or above Q3 plus 1.5 times the IQR.'},
+    {h:'Golden rule',p:'Keep the raw data untouched, and write every cleaning step in code so the work can be repeated.'}
+  ],
+  quiz:[
+    {q:'Which command counts the missing values in each column?',opts:['df.isna().sum()','df.drop_duplicates()','df.head()'],a:0,why:'isna() marks missing entries, and sum() counts them per column.'},
+    {q:'Why fill missing ages with the median instead of the mean?',opts:['The median is always larger','The median is less affected by outliers','The median removes duplicates'],a:1,why:'One extreme value can pull the mean a long way, but the median stays near the typical value.'},
+    {q:'An age of 240 in the data most likely means…',opts:['a very old person who should be kept','a possible typing or data-entry error to check','a new feature of the dataset'],a:1,why:'Values that are impossible for the measurement should be checked before anything else.'}
+  ],
+  code:String.raw`import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    "age":    [25, np.nan, 31, 31, 240],
+    "income": [40, 52, np.nan, np.nan, 61],
+    "city":   [" Pune", "Delhi ", "Pune", "Pune", "Mumbai"],
+})
+print(df.isna().sum())
+
+df = df.drop_duplicates()
+df["city"] = df["city"].str.strip()
+df["age"] = df["age"].fillna(df["age"].median())
+print(df)
+`,
+  output:'age       1\nincome    2\ncity      0\ndtype: int64\n     age  income    city\n0   25.0    40.0    Pune\n1   31.0    52.0   Delhi\n2   31.0     NaN    Pune\n4  240.0    61.0  Mumbai'
+};
+
+function planned(id,name,stage,prereq,next){return{id,name,stage,status:'planned',prereq,next};}
+const STAGES=[
+  {id:0,name:'Foundations',topics:[
+    COMPUTERS,
+    PYTHON,
+    PYDATA,
+    CLEANING
+  ]},
+  {id:1,name:'Mathematics for ML',topics:[
+    planned('linalg','Linear algebra',1,['NumPy, pandas, Matplotlib'],['Linear regression','Calculus']),
+    planned('calc','Calculus',1,['Linear algebra'],['Optimisation basics']),
+    planned('prob','Probability',1,['Linear algebra'],['Common distributions','Statistics']),
+    planned('dist','Common distributions',1,['Probability'],['Statistics']),
+    planned('stats','Statistics',1,['Probability','Common distributions'],['Linear regression']),
+    planned('optim','Optimisation basics',1,['Calculus'],['Linear regression','Logistic regression'])
+  ]},
+  {id:2,name:'Core ML concepts',topics:[
+    planned('mlintro','What machine learning is',2,['Data cleaning and exploration','Statistics'],['ML workflow']),
+    planned('workflow','ML workflow',2,['What machine learning is'],['Bias and variance','Evaluation metrics']),
+    planned('biasvar','Bias and variance',2,['ML workflow'],['Cross-validation and tuning']),
+    planned('cv','Cross-validation and tuning',2,['Bias and variance'],['Data leakage']),
+    planned('metrics','Evaluation metrics',2,['ML workflow'],['Linear regression','Logistic regression']),
+    planned('feateng','Feature engineering',2,['Data cleaning and exploration'],['Data leakage']),
+    planned('leak','Data leakage',2,['Feature engineering','Cross-validation and tuning'],['Model interpretability'])
+  ]},
+  {id:3,name:'Supervised learning',topics:[
+    LINREG,
+    planned('reg','Regularisation (Ridge, Lasso, Elastic Net)',3,['Linear regression'],['Cross-validation and tuning']),
+    planned('logreg','Logistic regression',3,['Linear regression','Optimisation basics'],['Evaluation metrics','Decision trees']),
+    planned('tree','Decision trees',3,['Evaluation metrics'],['Random forests','Gradient boosting']),
+    planned('rf','Random forests',3,['Decision trees'],['Gradient boosting']),
+    planned('gb','Gradient boosting',3,['Random forests'],['Model interpretability']),
+    planned('knn','k-nearest neighbours',3,['Evaluation metrics'],['Support vector machines']),
+    planned('nb','Naive Bayes',3,['Probability','Bias and variance'],['Logistic regression']),
+    planned('svm','Support vector machines',3,['Linear regression','Optimisation basics'],['Model interpretability']),
+    planned('interp','Model interpretability',3,['Gradient boosting','Linear regression'],[])
+  ]}
+];
+const TOPICS={};
+STAGES.forEach(s=>s.topics.forEach(t=>{TOPICS[t.id]=t;}));
+
+
+// ---------- beginner introductions (definition, purpose, applications, analogy) ----------
+const INTRO={
+ computers:{def:"Basic skills for working with files, the command line and version control (Git).",purpose:"Lets you organise projects, run programs and track every change safely.",apps:["Saving and sharing code projects","Working with a team on the same code","Repeating an experiment exactly"],analogy:"Like a notebook where every page is dated and you can go back to any version."},
+ python:{def:"Python is a readable programming language that is the main tool for data and AI.",purpose:"You write data loading, models and experiments in it.",apps:["Data analysis","Building machine learning models","Web apps and automation"],analogy:"A common language that both people and computers can follow."},
+ pydata:{def:"Libraries for numbers (NumPy), tables (pandas) and charts (Matplotlib).",purpose:"Lets you load, transform and look at data before any modelling.",apps:["Cleaning sales records","Plotting trends over time","Preparing training data"],analogy:"NumPy is the calculator, pandas is the spreadsheet, Matplotlib is the chart maker."},
+ cleaning:{def:"Finding and fixing errors, gaps and odd values in data before analysis.",purpose:"Models learn from data, so bad data gives bad predictions.",apps:["Filling in missing customer ages","Removing duplicate records","Spotting impossible sensor readings"],analogy:"Washing vegetables before you cook."},
+ linalg:{def:"The mathematics of vectors (lists of numbers) and matrices (tables of numbers) and the operations on them.",purpose:"Data sets and models are stored as matrices, and training is mostly matrix arithmetic.",apps:["An image is a grid of pixel numbers","Neural network layers","Reducing many features with PCA"],analogy:"A spreadsheet where you can multiply whole tables at once."},
+ calc:{def:"The study of change: a derivative says how fast something changes, and a gradient points in the steepest direction.",purpose:"Training means adjusting numbers to reduce error, and derivatives show which way to adjust.",apps:["Gradient descent","Backpropagation in neural networks","Finding the cheapest design"],analogy:"Standing on a hill and feeling which way is steepest."},
+ prob:{def:"Measuring how likely events are and reasoning under uncertainty.",purpose:"Real data is noisy, and probability lets a model express how confident it is.",apps:["Spam probability","Weather forecasts","Interpreting medical test results"],analogy:"Guessing the chance of rain from past weather."},
+ dist:{def:"Common shapes that random values follow, such as the bell curve (normal), counts of successes (binomial) and counts of events (Poisson).",purpose:"Picking the right shape makes models and tests realistic.",apps:["Heights of people form a bell curve","Visitors per minute to a website (Poisson)","Heads or tails in repeated coin tosses (binomial)"],analogy:"Each distribution is a shape that real-world randomness often takes."},
+ stats:{def:"Methods for summarising data and drawing conclusions from a sample.",purpose:"Tells you whether a pattern is real or just chance, and how sure you can be.",apps:["A/B testing of a website","Clinical trials of a medicine","Survey results"],analogy:"A detective weighing the evidence before naming anyone."},
+ optim:{def:"Finding the input values that make a function as small (or as large) as possible.",purpose:"Training any ML model is an optimisation problem: make the error as small as possible.",apps:["Fitting a line to data","Training neural networks","Planning delivery routes"],analogy:"Finding the lowest point in a valley by feeling your way down, one step at a time."},
+ mlintro:{def:"Machine learning builds models that learn patterns from examples instead of following rules written by hand.",purpose:"It handles problems that are too complex to describe with fixed rules.",apps:["Email spam filters","Product recommendations","Face unlock on phones"],analogy:"Teaching by examples instead of handing over a rulebook."},
+ workflow:{def:"The standard steps of an ML project: define the problem, prepare data, train, evaluate, deploy and monitor.",purpose:"Keeps projects organised and avoids the most common mistakes.",apps:["Predicting customer churn from start to finish","Building a credit-scoring model"],analogy:"A recipe with ordered steps you do not skip."},
+ biasvar:{def:"Bias is error from a model that is too simple. Variance is error from a model that reacts too much to the training data.",purpose:"Explains underfitting and overfitting, the two main reasons models fail.",apps:["Choosing how complex a model should be","Diagnosing poor results on new data"],analogy:"Bias is aiming consistently off target. Variance is a shaky aim."},
+ cv:{def:"Testing a model on several different splits of the data, then averaging the results.",purpose:"Gives a reliable estimate of performance and helps choose settings (hyperparameters).",apps:["Choosing the best depth for a tree","Comparing two models fairly"],analogy:"Tasting a recipe with several different groups before serving it at a party."},
+ metrics:{def:"Numbers that measure how good a model is. For classification: accuracy, precision, recall, F1 and ROC-AUC. For regression: RMSE, MAE and R².",purpose:"Choosing the right measure means you optimise what really matters.",apps:["Medical screening (recall matters most)","Fraud alerts (precision matters most)","House price prediction (RMSE)"],analogy:"Different games need different scoreboards."},
+ feateng:{def:"Creating and transforming the inputs so a model can learn from them more easily.",purpose:"Good features often matter more than the choice of algorithm.",apps:["Turning a date into the day of the week","Converting city names into numbers","Scaling income values to a common range"],analogy:"Preparing the ingredients so the recipe works."},
+ leak:{def:"When information that should not be available (often the answer itself) gets into training, making results look too good.",purpose:"Prevents models that look great in testing and fail in real use.",apps:["Using future data to predict the past","Scaling the data before splitting it"],analogy:"Looking at the answers before the exam."},
+ linreg:{def:"A method that predicts a number by fitting a straight line (or a plane) through the data.",purpose:"It is the simplest, most interpretable predictive model, and the foundation for many others.",apps:["Predicting house prices","Estimating sales from advertising spend","Forecasting energy use"],analogy:"Drawing the best straight line through a scatter of points."},
+ reg:{def:"A penalty added to a model so its coefficients stay small. Ridge penalises squared size, Lasso penalises absolute size (and can remove features), Elastic Net uses both.",purpose:"Reduces overfitting when there are many features or noisy data.",apps:["Gene data with thousands of features","Price models with correlated inputs"],analogy:"A brake that stops the model chasing every bump in the data."},
+ logreg:{def:"A classifier that predicts the probability of a class with an S-shaped (sigmoid) curve.",purpose:"A simple, fast and interpretable model for yes or no decisions.",apps:["Spam or not spam","Loan default risk","Disease present or absent"],analogy:"A dimmer switch that outputs a probability between 0 and 1."},
+ tree:{def:"A model that makes decisions by asking a series of yes or no questions about the features.",purpose:"Easy to understand, and it handles both numbers and categories.",apps:["Loan approval rules","Triage in hospitals","Customer segments"],analogy:"A flowchart that was built from data."},
+ rf:{def:"Many decision trees, each trained on a random sample of the data and features, which vote together.",purpose:"Much more accurate and stable than a single tree.",apps:["Credit scoring","Satellite image classification","Predicting equipment failure"],analogy:"Asking a crowd of experts and taking the majority view."},
+ gb:{def:"Building trees one after another, where each new tree corrects the mistakes of the ones before.",purpose:"One of the most accurate methods for tables of data.",apps:["Fraud detection","Ranking search results","Sales forecasting"],analogy:"A team where each new member fixes the last person's mistakes."},
+ knn:{def:"Predicts by looking at the k closest examples in the data and taking their majority (or average).",purpose:"Very simple, with no training step, so it is a good first classifier.",apps:["Recommending similar products","Basic handwriting recognition"],analogy:"You are likely to be like your nearest neighbours."},
+ nb:{def:"A probabilistic classifier that assumes the features are independent of each other once the class is known.",purpose:"Fast, and it works well with text, even with little data.",apps:["Spam filtering","Sentiment analysis of reviews","Sorting news by topic"],analogy:"Judging a message by how often each word appeared in spam before."},
+ svm:{def:"Finds the boundary that separates two classes with the widest possible gap. Kernels allow curved boundaries.",purpose:"Strong results on medium-sized data with clear separation.",apps:["Text categorisation","Bioinformatics","Older image classification systems"],analogy:"Building a fence between two groups with the most room on each side."},
+ interp:{def:"Techniques that explain why a model made a prediction, such as feature importance, SHAP and LIME.",purpose:"Builds trust, helps debugging, and is often required by regulation.",apps:["Explaining a loan decision to a customer","Checking that a medical model uses sensible signals"],analogy:"Asking the model to show its working."}
+};
+
+function introHtml(t){
+  const I=INTRO[t.id];
+  if(!I) return '';
+  return `<h2>Introduction</h2>
+  <div class="card intro">
+    <p class="analogy">💡 ${I.analogy}</p>
+    <div class="grid">
+      <div class="mini"><b>Definition</b><p>${I.def}</p></div>
+      <div class="mini"><b>Purpose</b><p>${I.purpose}</p></div>
+      <div class="mini"><b>Applications</b><ul>${I.apps.map(a=>`<li>${a}</li>`).join('')}</ul></div>
+    </div>
+  </div>`;
+}
+
+const HOME_HTML=`
+<h1>Start here: AI and Machine Learning</h1>
+<p class="lead">New to this field? Read this page first. It explains what AI, machine learning and deep learning mean, and the main types of learning. Then follow the stages in order.</p>
+
+<h2>The big picture</h2>
+<div class="grid">
+  <div class="mini nest ai"><b>Artificial Intelligence (AI)</b><p>Making machines do tasks that normally need human intelligence: understanding language, recognising images, making decisions, planning.</p></div>
+  <div class="mini nest ml"><b>Machine Learning (ML)</b><p>A part of AI. Instead of writing rules by hand, we give the machine examples, and it learns the patterns from them.</p></div>
+  <div class="mini nest dl"><b>Deep Learning (DL)</b><p>A part of ML that uses neural networks with many layers. It powers image recognition, speech and modern language models.</p></div>
+</div>
+<div class="card"><p>Think of it as nested circles: <b>AI</b> is the biggest circle, <b>ML</b> sits inside it, and <b>deep learning</b> sits inside ML.</p></div>
+
+<h2>Traditional programming vs machine learning</h2>
+<div class="card">
+  <div class="grid">
+    <div class="mini"><b>Traditional programming</b><p>Rules + data → answers.<br>You write every rule yourself, such as "if the amount is over 10,000 and the country is new, flag it".</p></div>
+    <div class="mini"><b>Machine learning</b><p>Data + answers → rules.<br>You show examples of fraud and normal payments, and the model works out the rules.</p></div>
+  </div>
+</div>
+
+<h2>Tree of AI, machine learning and their types</h2>
+<div class="card tree">
+<ul>
+ <li><span class="node root">Artificial Intelligence</span><span class="sub">machines that act intelligently</span>
+  <ul>
+   <li><span class="node c-ml">Machine Learning</span><span class="sub">learns patterns from data</span>
+    <ul>
+     <li><span class="node c-sup">Supervised learning</span><span class="sub">labelled data</span>
+      <ul>
+       <li><span class="node">Classification</span><span class="sub">predict a category</span>
+        <ul><li><span class="node">Binary</span><span class="sub">spam / not spam</span></li><li><span class="node">Multi-class</span><span class="sub">digit 0–9</span></li><li><span class="node">Multi-label</span><span class="sub">several tags per item</span></li></ul></li>
+       <li><span class="node">Regression</span><span class="sub">predict a number</span>
+        <ul><li><span class="node">Linear regression</span><span class="sub">straight-line fit</span></li><li><span class="node">Polynomial regression</span><span class="sub">curved fit</span></li><li><span class="node">Ridge / Lasso</span><span class="sub">regularised</span></li></ul></li>
+      </ul></li>
+     <li><span class="node c-uns">Unsupervised learning</span><span class="sub">no labels</span>
+      <ul>
+       <li><span class="node">Clustering</span><span class="sub">find groups</span>
+        <ul><li><span class="node">K-means</span></li><li><span class="node">Hierarchical</span></li><li><span class="node">DBSCAN</span><span class="sub">density-based</span></li></ul></li>
+       <li><span class="node">Dimensionality reduction</span><span class="sub">simplify features</span>
+        <ul><li><span class="node">PCA</span></li><li><span class="node">t-SNE / UMAP</span><span class="sub">visualisation</span></li></ul></li>
+       <li><span class="node">Association rules</span><span class="sub">items bought together</span></li>
+      </ul></li>
+     <li><span class="node c-semi">Semi- and self-supervised</span><span class="sub">few labels or labels from the data</span>
+      <ul><li><span class="node">Semi-supervised</span><span class="sub">small labelled set</span></li><li><span class="node">Self-supervised</span><span class="sub">predict hidden parts of the data</span></li></ul></li>
+     <li><span class="node c-rl">Reinforcement learning</span><span class="sub">trial, error and reward</span>
+      <ul><li><span class="node">Value-based</span><span class="sub">Q-learning</span></li><li><span class="node">Policy-based</span><span class="sub">policy gradients</span></li></ul></li>
+    </ul></li>
+   <li><span class="node c-dl">Deep Learning</span><span class="sub">neural networks with many layers</span>
+    <ul>
+     <li><span class="node">CNN</span><span class="sub">images and vision</span></li>
+     <li><span class="node">RNN / LSTM</span><span class="sub">sequences and time series</span></li>
+     <li><span class="node">Transformers</span><span class="sub">language and multimodal models</span></li>
+     <li><span class="node">Autoencoders and GANs</span><span class="sub">generation and compression</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+<p style="color:#94a3b8;font-size:13px;margin-top:10px">Read the tree from the top down. Each level is a more specific kind of the level above it. Stages 2 and 3 of the studio cover the branches in detail.</p>
+</div>
+
+<h2>The main types of machine learning</h2>
+<div class="grid types">
+  <div class="mini t1"><b>1. Supervised learning</b><p><i>Data has labels (the right answers).</i> The model learns to map inputs to outputs.</p><ul><li>Classification: spam or not spam</li><li>Regression: predict a house price</li></ul></div>
+  <div class="mini t2"><b>2. Unsupervised learning</b><p><i>No labels.</i> The model finds structure by itself.</p><ul><li>Clustering: group similar customers</li><li>Dimensionality reduction: simplify many features</li></ul></div>
+  <div class="mini t3"><b>3. Semi-supervised and self-supervised</b><p><i>A little labelled data, or labels made from the data itself.</i></p><ul><li>Training language models on raw text</li><li>Learning from a few labelled X-rays</li></ul></div>
+  <div class="mini t4"><b>4. Reinforcement learning</b><p><i>An agent learns by trial and error, guided by rewards.</i></p><ul><li>Game-playing agents</li><li>Robot movement and control</li></ul></div>
+</div>
+
+<h2>Quick comparison</h2>
+<div class="card"><table class="cmp">
+<tr><th>Type</th><th>Data</th><th>Goal</th><th>Example</th></tr>
+<tr><td>Supervised</td><td>Inputs with labels</td><td>Predict the label</td><td>Loan default yes or no</td></tr>
+<tr><td>Unsupervised</td><td>Inputs only</td><td>Find groups or structure</td><td>Customer segments</td></tr>
+<tr><td>Reinforcement</td><td>Actions and rewards</td><td>Maximise reward over time</td><td>Chess-playing agent</td></tr>
+</table></div>
+
+<h2>What a machine learning project looks like</h2>
+<div class="steps">
+  <span>1 Define the problem</span><span>2 Collect and clean data</span><span>3 Train a model</span><span>4 Evaluate on new data</span><span>5 Deploy</span><span>6 Monitor and improve</span>
+</div>
+
+<h2>AI in everyday life</h2>
+<div class="card"><p>Spam filters in your inbox, product recommendations on shopping sites, face unlock on your phone, maps that predict traffic, voice assistants, and fraud alerts from your bank are all machine learning systems.</p></div>
+
+<h2>How to use this studio</h2>
+<div class="card"><p>Work through the stages in order: <b>Stage 0</b> sets up your tools, <b>Stage 1</b> covers the maths, <b>Stage 2</b> covers the core ML ideas, and <b>Stage 3</b> introduces the first models. Each topic has an introduction, theory, a simulation, a quiz and a Python exercise.</p></div>
+`;
+
+// ---------- helpers ----------
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function connections(t){
+  const link=n=>{const k=Object.values(TOPICS).find(x=>x.name===n);return k?`<a href="#${k.id}">${n}</a>`:n;};
+  return `<div class="card">
+    <p><b>Prerequisites:</b> ${t.prereq.length?t.prereq.map(link).join(' · '):'none'}</p>
+    <p><b>Next topics:</b> ${t.next.length?t.next.map(link).join(' · '):'none'}</p>
+  </div>`;
+}
+const SCOL=['#22d3ee','#a78bfa','#f472b6','#fb923c'];
+function renderNav(activeId){
+  document.getElementById('nav').innerHTML=
+    '<div class="brand">ML Learning Studio</div>'+
+    `<button style="--c:#c084fc" class="${activeId==='home'?'active':''}" onclick="location.hash='home'">🏠 Start here: AI and ML basics</button>`+
+    STAGES.map(s=>`<h3 style="--c:${SCOL[s.id]}">Stage ${s.id}: ${s.name}</h3>`+
+      s.topics.map(t=>`<button style="--c:${SCOL[t.stage]}" class="${t.id===activeId?'active':''}${t.status==='ready'?'':' soon'}" onclick="location.hash='${t.id}'">${t.name}${t.status==='ready'?'':' (planned)'}</button>`).join('')
+    ).join('');
+}
+
+// ---------- simulation ----------
+function drawSim(b1,b0){
+  const c=document.getElementById('simc'),g=c.getContext('2d'),W=c.width,H=c.height;
+  const X=x=>50+x/10*(W-70), Y=y=>H-40-y/50*(H-70);
+  g.clearRect(0,0,W,H);
+  g.strokeStyle='#334155';g.lineWidth=1;g.beginPath();
+  g.moveTo(50,H-40);g.lineTo(W-20,H-40);g.moveTo(50,H-40);g.lineTo(50,20);g.stroke();
+  g.fillStyle='#64748b';g.font='12px sans-serif';g.fillText('x',W-20,H-24);g.fillText('y',30,24);
+  const my=DATA.reduce((a,p)=>a+p.y,0)/DATA.length;
+  let sse=0,sst=0;
+  g.strokeStyle='#f472b6';g.setLineDash([4,4]);g.lineWidth=1.5;
+  for(const p of DATA){
+    const pred=b0+b1*p.x,r=p.y-pred;sse+=r*r;sst+=(p.y-my)**2;
+    g.beginPath();g.moveTo(X(p.x),Y(p.y));g.lineTo(X(p.x),Y(pred));g.stroke();
+  }
+  g.setLineDash([]);
+  g.strokeStyle='#38bdf8';g.lineWidth=3;g.beginPath();
+  g.moveTo(X(0),Y(b0));g.lineTo(X(10),Y(b0+b1*10));g.stroke();
+  g.fillStyle='#38bdf8';
+  for(const p of DATA){g.beginPath();g.arc(X(p.x),Y(p.y),4,0,Math.PI*2);g.fill();}
+  const r2=1-sse/sst;
+  document.getElementById('sv1').textContent=b1.toFixed(2);
+  document.getElementById('sv0').textContent=b0.toFixed(2);
+  document.getElementById('simout').textContent=
+    `Sum of squared residuals: ${sse.toFixed(1)}\nR²: ${r2.toFixed(3)}\n\nBest fit (OLS): b₀=${OLS.b0.toFixed(2)}, b₁=${OLS.b1.toFixed(2)}`;
+}
+function setupSim(){
+  const s1=document.getElementById('s1'),s0=document.getElementById('s0');
+  const draw=()=>drawSim(+s1.value,+s0.value);
+  s1.oninput=draw;s0.oninput=draw;
+  document.getElementById('bestbtn').onclick=()=>{s1.value=OLS.b1.toFixed(2);s0.value=OLS.b0.toFixed(2);draw();};
+  draw();
+}
+
+// ---------- quiz ----------
+let QUIZ=[];
+function renderQuiz(t){
+  QUIZ=t.quiz;
+  document.getElementById('quiz').innerHTML=t.quiz.map((q,i)=>
+    `<p><b>${i+1}. ${q.q}</b></p>`+
+    q.opts.map((o,j)=>`<label class="quizlabel"><input type="radio" name="q${i}" value="${j}">${o}</label>`).join('')+
+    `<p><button class="alt" onclick="checkQ(${i})">Check answer</button> <span id="fb${i}"></span></p>`
+  ).join('');
+}
+function checkQ(i){
+  const sel=document.querySelector(`input[name="q${i}"]:checked`),fb=document.getElementById('fb'+i);
+  if(!sel){fb.textContent='Choose an answer first.';fb.style.color='#fbbf24';return;}
+  const ok=+sel.value===QUIZ[i].a;
+  fb.textContent=(ok?'Correct. ':'Not quite. ')+QUIZ[i].why;
+  fb.style.color=ok?'#4ade80':'#fbbf24';
+}
+
+// ---------- Python in the browser (Pyodide) ----------
+let pyodide=null,pyBuf=[];
+async function runPy(code){
+  const out=document.getElementById('out');
+  out.textContent='Loading Python (about 20 seconds the first time)...';
+  try{
+    if(!pyodide){
+      pyodide=await loadPyodide({stdout:s=>pyBuf.push(s),stderr:s=>pyBuf.push(s)});
+
+    }
+    await pyodide.loadPackagesFromImports(code);
+    pyBuf=[];
+    await pyodide.runPythonAsync(code);
+    out.textContent=pyBuf.join('\n')||'(finished, nothing printed)';
+  }catch(e){
+    out.textContent=(pyBuf.join('\n')+'\n'+e).trim();
+  }
+}
+
+// ---------- page rendering ----------
+function render(){
+  const raw=(location.hash||'#home').slice(1);
+  if(raw==='home'){
+    renderNav('home');
+    document.getElementById('main').innerHTML=HOME_HTML;
+    return;
+  }
+  const id=raw;
+  const t=TOPICS[id]||LINREG;
+  renderNav(t.id);
+  const stage=STAGES.find(s=>s.id===t.stage);
+  const main=document.getElementById('main');
+  if(t.status!=='ready'){
+    main.innerHTML=`<h1>${t.name}</h1>
+      <span class="tag">Stage ${t.stage}: ${stage.name}</span><span class="tag">Planned</span>
+      ${introHtml(t)}
+      <h2>Full module</h2>
+      <div class="card"><p>This module is planned for the first release. It will include theory, an interactive simulation, a student quiz, a Python exercise with live output, and a narrated video.</p></div>
+      <h2>Connections</h2>${connections(t)}`;
+    return;
+  }
+  main.innerHTML=`
+    <h1>${t.name}</h1>
+    <span class="tag">Stage ${t.stage}: ${stage.name}</span><span class="tag ok">Ready</span>
+
+    ${introHtml(t)}
+
+    <h2>Theory</h2>
+    ${t.theory.map(s=>`<div class="card"><b>${s.h}</b><p>${s.p}</p></div>`).join('')}
+
+    ${t.sim?`
+    <h2>Interactive simulation</h2>
+    <div class="card">
+      <p>The sample has 30 points. Move the sliders to change the line. The dashed pink gaps are the residuals.</p>
+      <div class="row">
+        <canvas id="simc" width="620" height="400" style="background:#020617;border-radius:8px"></canvas>
+        <div style="flex:1;min-width:230px">
+          <label>Slope b₁: <span id="sv1"></span></label>
+          <input id="s1" type="range" min="0" max="6" step="0.01" value="1">
+          <label>Intercept b₀: <span id="sv0"></span></label>
+          <input id="s0" type="range" min="0" max="10" step="0.01" value="5">
+          <button class="run" id="bestbtn">Show best fit (OLS)</button>
+          <pre id="simout"></pre>
+        </div>
+      </div>
+    </div>
+
+`:''}
+    <h2>Video lesson</h2>
+    <div class="card"><video id="lessonvid" controls preload="metadata" width="100%" src="${t.video}"></video><p id="vidmsg" style="display:none;color:#fbbf24;margin:10px 0 0">The video file could not be found. Keep the folder layout from the download: index.html and the videos folder must sit side by side. On Windows, double-click start-studio.bat to open the studio through a local server, then pick the topic again.</p></div>
+
+    <h2>Check your understanding</h2>
+    <div class="card" id="quiz"></div>
+
+    <h2>Python exercise</h2>
+    <div class="card">
+      <p>Edit the code and press <b>Run code</b> to see live output from Python running in your browser. Or press <b>Show recorded output</b> to see what the course video produced.</p>
+      <textarea id="code" spellcheck="false">${esc(t.code)}</textarea>
+      <p><button class="run" id="runbtn">Run code</button><button class="alt" id="recbtn">Show recorded output</button></p>
+      <pre id="out"></pre>
+    </div>
+
+    <h2>Connections</h2>${connections(t)}`;
+
+  if(t.sim) setupSim();
+  renderQuiz(t);
+  const lv=document.getElementById('lessonvid');
+  if(lv) lv.addEventListener('error',()=>{document.getElementById('vidmsg').style.display='block';});
+  document.getElementById('runbtn').onclick=()=>runPy(document.getElementById('code').value);
+  document.getElementById('recbtn').onclick=()=>{
+    document.getElementById('out').textContent='Recorded output from the course video run:\n'+t.output;
+  };
+}
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>
