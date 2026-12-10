@@ -78,12 +78,19 @@ table.cmp td{padding:8px;color:#cbd5e1;border-bottom:1px solid rgba(148,163,184,
 .steps span{background:linear-gradient(90deg,#22d3ee,#a855f7);color:#fff;font-weight:700;font-size:13px;padding:9px 14px;border-radius:999px;box-shadow:0 8px 20px -10px #a855f7}
 .mxbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .mxbtns button.on{outline:2px solid #f472b6}
-.mxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.mxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
 table.mxt{border-collapse:separate;border-spacing:4px}
-table.mxt td{border:1px solid rgba(148,163,184,.4);border-radius:8px;padding:6px 10px;text-align:center;min-width:44px;color:#e2e8f0;background:rgba(255,255,255,.03)}
-table.mxt td input{width:64px;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px;text-align:center}
+table.mxt td{border:1px solid rgba(148,163,184,.4);border-radius:8px;padding:5px 7px;text-align:center;min-width:40px;color:#e2e8f0;background:rgba(255,255,255,.03)}
+table.mxt td input{width:54px;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px;text-align:center}
 table.mxt td.soft{background:rgba(251,191,36,.18);border-color:#fbbf24}
 table.mxt td.hit{background:linear-gradient(135deg,#22d3ee,#a855f7);color:#fff;font-weight:700}
+.mxctl{display:flex;flex-wrap:wrap;gap:16px;margin:8px 0;color:#cbd5e1}
+.mxctl select{background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px}
+.mxgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.mxgroup span{font-size:12px;color:#94a3b8;min-width:110px;text-transform:uppercase;letter-spacing:.05em}
+.mxbig{font-size:22px;font-weight:700;color:#67e8f9;padding:10px 0}
+.mxerr{color:#fbbf24;line-height:1.5}
+ul.mxlines{margin:0;padding-left:18px;color:#e2e8f0;line-height:1.8}
 .mxexp{background:rgba(255,255,255,.04);border-radius:10px;padding:10px;color:#e2e8f0;line-height:1.6}
 
 .tree{font-size:15px;line-height:1.5;color:#e2e8f0;overflow-x:auto}
@@ -510,88 +517,170 @@ for step in range(1, 21):
 };
 
 
-// ---------- Matrices simulation ----------
-const MX={A:[[1,2],[3,4]],B:[[0,1],[1,0]],op:'mul',sel:[0,0],k:2};
+// ---------- Matrices simulation (any size up to 4 x 4) ----------
+const MX={A:[[1,2],[3,4]],B:[[0,1],[1,0]],op:'mul',sel:[0,0],k:2,pow:2};
+const MXMAX=4;
+const MXOPS=[
+ ['add','A + B','Basic'],['sub','A − B','Basic'],['scale','k × A','Basic'],['had','A ∘ B (entry by entry)','Basic'],
+ ['tr','Transpose Aᵀ','Structure'],
+ ['mul','A × B','Products'],['kron','A ⊗ B (Kronecker)','Products'],
+ ['det','Determinant','Square A'],['inv','Inverse A⁻¹','Square A'],['tracek','Trace','Square A'],['pow','Power A^k','Square A'],
+ ['solve','Solve A X = B','Square A'],
+ ['rank','Rank','Any shape'],['props','All properties','Any shape']];
+function mxShape(M){return [M.length,M[0].length];}
+function mxZeros(r,c){return Array.from({length:r},()=>Array(c).fill(0));}
+function mxResize(name,r,c){const M=MX[name],N=mxZeros(r,c);for(let i=0;i<r;i++)for(let j=0;j<c;j++)N[i][j]=(M[i]&&M[i][j]!==undefined)?M[i][j]:0;MX[name]=N;}
 function mxMul(A,B){return A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));}
-function mxFmt(v){return Number.isInteger(v)?String(v):String(Math.round(v*1000)/1000);}
-function mxTable(M,cls){
-  return '<table class="mxt">'+M.map((r,i)=>'<tr>'+r.map((v,j)=>'<td data-i="'+i+'" data-j="'+j+'" class="'+(cls?cls(i,j):'')+'">'+mxFmt(v)+'</td>').join('')+'</tr>').join('')+'</table>';
-}
+function mxT(M){return M[0].map((_,j)=>M.map(r=>r[j]));}
+function mxFmt(v){if(Math.abs(v)<1e-9)return '0';return Number.isInteger(v)?String(v):String(Math.round(v*1000)/1000);}
+function mxDet(M){const n=M.length;if(n===1)return M[0][0];if(n===2)return M[0][0]*M[1][1]-M[0][1]*M[1][0];
+  let d=0;for(let j=0;j<n;j++){const minor=M.slice(1).map(r=>r.filter((_,c)=>c!==j));d+=(j%2?-1:1)*M[0][j]*mxDet(minor);}return d;}
+function mxDetSteps(M){const n=M.length;
+  if(n===1)return 'A single entry is its own determinant: '+mxFmt(M[0][0]);
+  if(n===2)return 'det = a·d − b·c = '+M[0][0]+'×'+M[1][1]+' − '+M[0][1]+'×'+M[1][0]+' = '+mxFmt(mxDet(M));
+  let txt='Expand along row 1: ',tot=0;
+  for(let j=0;j<n;j++){const minor=M.slice(1).map(r=>r.filter((_,c)=>c!==j)),md=mxDet(minor),term=M[0][j]*md;tot+=(j%2?-1:1)*term;
+    txt+=(j===0?'':(j%2?' − ':' + '))+'('+M[0][j]+')×det(minor '+(j+1)+' = '+mxFmt(md)+')';}
+  return txt+' = '+mxFmt(tot);}
+function mxInv(M){const n=M.length,aug=M.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(aug[r][c])>Math.abs(aug[p][c]))p=r;
+    if(Math.abs(aug[p][c])<1e-12)return null;[aug[c],aug[p]]=[aug[p],aug[c]];
+    const pv=aug[c][c];aug[c]=aug[c].map(v=>v/pv);
+    for(let r=0;r<n;r++)if(r!==c){const f=aug[r][c];aug[r]=aug[r].map((v,k)=>v-f*aug[c][k]);}}
+  return aug.map(r=>r.slice(n));}
+function mxRank(M){const R=M.map(r=>r.slice()),rows=R.length,cols=R[0].length,used=Array(rows).fill(false);let rank=0;
+  for(let c=0;c<cols;c++){let p=-1;for(let r=0;r<rows;r++)if(!used[r]&&Math.abs(R[r][c])>1e-9){p=r;break;}
+    if(p<0)continue;used[p]=true;rank++;
+    for(let r=0;r<rows;r++)if(r!==p){const f=R[r][c]/R[p][c];for(let k=c;k<cols;k++)R[r][k]-=f*R[p][k];}}
+  return rank;}
+function mxKron(A,B){const [ma,na]=mxShape(A),[mb,nb]=mxShape(B),K=mxZeros(ma*mb,na*nb);
+  for(let i=0;i<ma;i++)for(let j=0;j<na;j++)for(let k=0;k<mb;k++)for(let l=0;l<nb;l++)K[i*mb+k][j*nb+l]=A[i][j]*B[k][l];return K;}
+function mxIdentity(n){return Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0));}
+function mxTable(M,cls){return '<table class="mxt">'+M.map((r,i)=>'<tr>'+r.map((v,j)=>'<td data-i="'+i+'" data-j="'+j+'" class="'+(cls?cls(i,j):'')+'">'+mxFmt(v)+'</td>').join('')+'</tr>').join('')+'</table>';}
 function mxInputs(name){
-  const el=document.getElementById('mx'+name);
-  el.innerHTML='<table class="mxt">'+MX[name].map((r,i)=>'<tr>'+r.map((v,j)=>'<td><input type="number" step="any" data-n="'+name+'" data-i="'+i+'" data-j="'+j+'" value="'+v+'"></td>').join('')+'</tr>').join('')+'</table>';
-  el.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{
-    MX[name][+inp.dataset.i][+inp.dataset.j]=parseFloat(inp.value)||0;mxRefresh();});
+  const el=document.getElementById('mx'+name),M=MX[name];
+  el.innerHTML='<table class="mxt">'+M.map((r,i)=>'<tr>'+r.map((v,j)=>'<td data-i="'+i+'" data-j="'+j+'"><input type="number" step="any" data-n="'+name+'" data-i="'+i+'" data-j="'+j+'" value="'+v+'"></td>').join('')+'</tr>').join('')+'</table>';
+  el.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{MX[name][+inp.dataset.i][+inp.dataset.j]=parseFloat(inp.value)||0;mxRefresh();});
 }
-function mxSetInputs(){['A','B'].forEach(n=>{document.querySelectorAll('input[data-n="'+n+'"]').forEach(inp=>{inp.value=MX[n][+inp.dataset.i][+inp.dataset.j];});});}
-function mxShade(){
-  // highlight row i of A and column j of B for the chosen result cell
-  const [si,sj]=MX.sel;
-  document.querySelectorAll('#mxA td').forEach(td=>{td.classList.toggle('soft',MX.op==='mul'&&+td.dataset.i===si);});
-  document.querySelectorAll('#mxB td').forEach(td=>{td.classList.toggle('soft',MX.op==='mul'&&+td.dataset.j===sj);});
+function mxSizeSelects(){
+  ['A','B'].forEach(n=>{const [r,c]=mxShape(MX[n]);
+    [['r',r],['c',c]].forEach(([k,v])=>{const sel=document.getElementById('mx'+n+k);
+      sel.innerHTML=[1,2,3,4].map(x=>'<option value="'+x+'"'+(x===v?' selected':'')+'>'+x+'</option>').join('');});});
 }
+function mxSetSize(name,r,c){mxResize(name,r,c);mxSizeSelects();mxInputs(name);MX.sel=[Math.min(MX.sel[0],MX.A.length-1),Math.min(MX.sel[1],MX.B[0].length-1)];mxRefresh();}
+function mxShade(){const [si,sj]=MX.sel,mul=MX.op==='mul';
+  document.querySelectorAll('#mxA td').forEach(td=>td.classList.toggle('soft',mul&&+td.dataset.i===si));
+  document.querySelectorAll('#mxB td').forEach(td=>td.classList.toggle('soft',mul&&+td.dataset.j===sj));}
 function mxRefresh(){
-  const A=MX.A,B=MX.B,op=MX.op;let R=null,exp='',tbl='';
-  if(op==='add'){R=A.map((r,i)=>r.map((v,j)=>v+B[i][j]));
-    exp='<b>Add:</b> each result entry is the sum of the entries in the same position. Top-left: '+A[0][0]+' + '+B[0][0]+' = '+mxFmt(R[0][0])+'.';
-  } else if(op==='scale'){R=A.map(r=>r.map(v=>MX.k*v));
-    exp='<b>Scalar multiply:</b> every entry of A is multiplied by k = '+MX.k+'. Top-left: '+MX.k+' × '+A[0][0]+' = '+mxFmt(R[0][0])+'.';
-  } else if(op==='mul'){R=mxMul(A,B);const [i,j]=MX.sel;
-    exp='<b>Row '+(i+1)+' of A · column '+(j+1)+' of B:</b> '+A[i][0]+' × '+B[0][j]+' + '+A[i][1]+' × '+B[1][j]+' = '+mxFmt(R[i][j])+'. Click any result cell to see its calculation.';
-  } else if(op==='t'){R=A[0].map((_,j)=>A.map(r=>r[j]));
-    exp='<b>Transpose:</b> rows become columns. The entry '+A[0][1]+' from row 1, column 2 moves to row 2, column 1.';
-  } else if(op==='inv'){const a=A[0][0],b=A[0][1],c=A[1][0],d=A[1][1],det=a*d-b*c;
-    if(det===0){exp='<b>No inverse:</b> det = '+a+'·'+d+' − '+b+'·'+c+' = 0. The columns point along one line, so space is squashed and cannot be undone.';R=null;}
-    else{R=[[d/det,-b/det],[-c/det,a/det]];
-      const chk=mxMul(A,R);
-      exp='<b>Determinant:</b> det = '+a+'·'+d+' − '+b+'·'+c+' = '+mxFmt(det)+'. Inverse = (1/det) × [[d, −b], [−c, a]]. Check: A × A⁻¹ = [['+mxFmt(chk[0][0])+', '+mxFmt(chk[0][1])+'], ['+mxFmt(chk[1][0])+', '+mxFmt(chk[1][1])+']] = I.';}
+  const A=MX.A,B=MX.B,op=MX.op,[ar,ac]=mxShape(A),[br,bc]=mxShape(B);
+  let res={kind:'none'},exp='';
+  const need=(ok,msg)=>{if(!ok){res={kind:'err',text:msg};return false;}return true;};
+  const sq=need(ar===ac,'This operation needs a square matrix A. A is '+ar+' × '+ac+'.');
+  if(op==='add'||op==='sub'||op==='had'){
+    if(need(ar===br&&ac===bc,'Shapes must match: A is '+ar+' × '+ac+' and B is '+br+' × '+bc+'.')){
+      const f=op==='add'?(a,b)=>a+b:op==='sub'?(a,b)=>a-b:(a,b)=>a*b;
+      const R=A.map((r,i)=>r.map((v,j)=>f(v,B[i][j])));res={kind:'mat',M:R};
+      const sym=op==='add'?'+':op==='sub'?'−':'×';
+      exp='<b>'+({add:'Add',sub:'Subtract',had:'Entrywise product'}[op])+':</b> each entry combines the entries in the same position. Top-left: '+A[0][0]+' '+sym+' '+B[0][0]+' = '+mxFmt(R[0][0])+'.';}
+  } else if(op==='scale'){res={kind:'mat',M:A.map(r=>r.map(v=>MX.k*v))};exp='<b>Scalar multiply:</b> every entry of A is multiplied by k = '+MX.k+'.';}
+  else if(op==='tr'){res={kind:'mat',M:mxT(A)};exp='<b>Transpose:</b> rows become columns. A is '+ar+' × '+ac+' and Aᵀ is '+ac+' × '+ar+'.';}
+  else if(op==='mul'){
+    if(need(ac===br,'Cannot multiply: A has '+ac+' column'+(ac>1?'s':'')+' but B has '+br+' row'+(br>1?'s':'')+'. Make the inner sizes match.')){
+      const R=mxMul(A,B);res={kind:'mat',M:R,mul:true};
+      const [i,j]=MX.sel;const terms=A[i].map((v,k)=>v+' × '+B[k][j]);
+      exp='<b>Row '+(i+1)+' of A · column '+(j+1)+' of B:</b> '+terms.join(' + ')+' = '+mxFmt(R[i][j])+'. Click any result cell to see its calculation. Result is '+ar+' × '+bc+'.';}
   }
-  const cls=(op==='mul')?((i,j)=>(i===MX.sel[0]&&j===MX.sel[1])?'hit':''):null;
-  document.getElementById('mxR').innerHTML=R?mxTable(R,cls):'<p>No inverse</p>';
-  document.getElementById('mxexp').innerHTML=exp;
+  else if(op==='kron'){const K=mxKron(A,B);res={kind:'mat',M:K,small:true};exp='<b>Kronecker product:</b> each entry of A multiplies the whole of B. Result is '+K.length+' × '+K[0].length+'.';}
+  else if(op==='det'){if(sq){res={kind:'scalar',text:'det(A) = '+mxFmt(mxDet(A))};exp='<b>Determinant:</b> '+mxDetSteps(A)+'. A nonzero value means A is invertible.';}}
+  else if(op==='inv'){if(sq){const R=mxInv(A);
+      if(!R){res={kind:'err',text:'A has no inverse because det(A) = 0.'};exp=mxDetSteps(A);}
+      else{res={kind:'mat',M:R};const chk=mxMul(A,R);
+        exp='<b>Inverse</b> by Gauss-Jordan elimination. Check: A × A⁻¹ = '+(chk.every((r,i)=>r.every((v,j)=>Math.abs(v-(i===j?1:0))<1e-9))?'I (identity).':'not exactly I, check rounding.');}}}
+  else if(op==='tracek'){if(sq){let t=0;for(let i=0;i<ar;i++)t+=A[i][i];res={kind:'scalar',text:'trace(A) = '+A.map((r,i)=>r[i]).join(' + ')+' = '+mxFmt(t)};exp='<b>Trace:</b> the sum of the diagonal entries.';}}
+  else if(op==='pow'){if(sq){let P=mxIdentity(ar);for(let t=0;t<MX.pow;t++)P=mxMul(P,A);res={kind:'mat',M:P};exp='<b>Matrix power:</b> A^'+MX.pow+' = A multiplied by itself '+MX.pow+' times (A⁰ is the identity).';}}
+  else if(op==='solve'){if(sq){if(need(br===ar,'B must have the same number of rows as A ('+ar+').')){const X0=mxInv(A);
+      if(!X0){res={kind:'err',text:'A is singular (det = 0), so A X = B has no unique solution.'};}
+      else{res={kind:'mat',M:mxMul(X0,B)};exp='<b>Solve A X = B:</b> X = A⁻¹B. Each column of X solves one system.';}}}}
+  else if(op==='rank'){res={kind:'scalar',text:'rank(A) = '+mxRank(A)+' (at most '+Math.min(ar,ac)+')'};exp='<b>Rank:</b> the number of independent rows (or columns) after elimination. It is the dimension of the space A maps onto.';}
+  else if(op==='props'){const L=['Shape: '+ar+' × '+ac,'Square: '+(ar===ac?'yes':'no')];
+    if(ar===ac){const n=ar;
+      L.push('Symmetric (A = Aᵀ): '+(A.every((r,i)=>r.every((v,j)=>Math.abs(v-A[j][i])<1e-9))?'yes':'no'));
+      L.push('Diagonal: '+(A.every((r,i)=>r.every((v,j)=>i===j||Math.abs(v)<1e-9))?'yes':'no'));
+      L.push('Identity: '+(A.every((r,i)=>r.every((v,j)=>Math.abs(v-(i===j?1:0))<1e-9))?'yes':'no'));
+      L.push('Determinant: '+mxFmt(mxDet(A))+' ('+(Math.abs(mxDet(A))<1e-9?'singular, no inverse':'invertible')+')');}
+    L.push('Zero matrix: '+(A.every(r=>r.every(v=>Math.abs(v)<1e-9))?'yes':'no'));
+    L.push('Rank: '+mxRank(A)+' (at most '+Math.min(ar,ac)+')');
+    res={kind:'lines',lines:L};exp='<b>Properties of A</b> (computed from the current numbers).';}
+  document.getElementById('mxR').innerHTML=
+    res.kind==='mat'?mxTable(res.M,res.mul?((i,j)=>(i===MX.sel[0]&&j===MX.sel[1])?'hit':''):null):
+    res.kind==='scalar'?'<div class="mxbig">'+res.text+'</div>':
+    res.kind==='lines'?'<ul class="mxlines">'+res.lines.map(l=>'<li>'+l+'</li>').join('')+'</ul>':
+    res.kind==='err'?'<div class="mxerr">'+res.text+'</div>':'';
+  document.getElementById('mxexp').innerHTML=exp||(res.kind==='err'?'':'');
   mxShade();
   document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===op));
   document.getElementById('mxkrow').style.display=(op==='scale')?'block':'none';
+  document.getElementById('mxprow').style.display=(op==='pow')?'block':'none';
   mxDraw(A);
 }
 function mxDraw(A){
   const c=document.getElementById('mxc'); if(!c) return;
-  const g=c.getContext('2d'),W=c.width,H=c.height,S=32,cx=W/2,cy=H/2;
-  const P=(x,y)=>[cx+S*(A[0][0]*x+A[0][1]*y), cy-S*(A[1][0]*x+A[1][1]*y)];
+  const g=c.getContext('2d'),W=c.width,H=c.height;
   g.clearRect(0,0,W,H); g.fillStyle='#020617'; g.fillRect(0,0,W,H);
-  g.strokeStyle='#1e293b'; g.lineWidth=1;
-  for(let n=-5;n<=5;n++){
-    let a=P(n,-5),b=P(n,5); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
-    a=P(-5,n); b=P(5,n); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
-  }
+  if(A.length!==2||A[0].length!==2){g.fillStyle='#94a3b8';g.font='16px sans-serif';
+    g.fillText('The space picture is shown for a 2 × 2 matrix A.',20,H/2);return;}
+  const S=32,cx=W/2,cy=H/2;
+  const P=(x,y)=>[cx+S*(A[0][0]*x+A[0][1]*y), cy-S*(A[1][0]*x+A[1][1]*y)];
+  g.strokeStyle='#1e293b';g.lineWidth=1;
+  for(let n=-5;n<=5;n++){let a=P(n,-5),b=P(n,5);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+    a=P(-5,n);b=P(5,n);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
   const sq=[P(0,0),P(1,0),P(1,1),P(0,1)];
-  g.beginPath(); g.moveTo(sq[0][0],sq[0][1]); sq.slice(1).forEach(p=>g.lineTo(p[0],p[1])); g.closePath();
-  g.fillStyle='rgba(56,189,248,0.25)'; g.fill();
-  const arrow=(from,to,col,label)=>{
-    g.strokeStyle=col; g.fillStyle=col; g.lineWidth=3;
-    g.beginPath(); g.moveTo(from[0],from[1]); g.lineTo(to[0],to[1]); g.stroke();
-    const ang=Math.atan2(to[1]-from[1],to[0]-from[0]);
-    g.beginPath(); g.moveTo(to[0],to[1]);
-    g.lineTo(to[0]-10*Math.cos(ang-0.4),to[1]-10*Math.sin(ang-0.4));
-    g.lineTo(to[0]-10*Math.cos(ang+0.4),to[1]-10*Math.sin(ang+0.4)); g.closePath(); g.fill();
-    g.font='13px sans-serif'; g.fillText(label,to[0]+6,to[1]-6);
-  };
+  g.beginPath();g.moveTo(sq[0][0],sq[0][1]);sq.slice(1).forEach(p=>g.lineTo(p[0],p[1]));g.closePath();
+  g.fillStyle='rgba(56,189,248,0.25)';g.fill();
+  const arrow=(from,to,col,label)=>{g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3;
+    g.beginPath();g.moveTo(from[0],from[1]);g.lineTo(to[0],to[1]);g.stroke();
+    const ang=Math.atan2(to[1]-from[1],to[0]-from[0]);g.beginPath();g.moveTo(to[0],to[1]);
+    g.lineTo(to[0]-10*Math.cos(ang-0.4),to[1]-10*Math.sin(ang-0.4));g.lineTo(to[0]-10*Math.cos(ang+0.4),to[1]-10*Math.sin(ang+0.4));g.closePath();g.fill();
+    g.font='13px sans-serif';g.fillText(label,to[0]+6,to[1]-6);};
   arrow(P(0,0),P(1,0),'#f472b6','column 1');
   arrow(P(0,0),P(0,1),'#4ade80','column 2');
-  g.fillStyle='#cbd5e1'; g.font='13px sans-serif';
-  g.fillText('Grid after applying A. Blue area = unit square. Area scale = |det A| = '+mxFmt(Math.abs(A[0][0]*A[1][1]-A[0][1]*A[1][0])),12,H-12);
+  g.fillStyle='#cbd5e1';g.font='13px sans-serif';
+  g.fillText('Blue area = unit square. Area scale = |det A| = '+mxFmt(Math.abs(A[0][0]*A[1][1]-A[0][1]*A[1][0])),12,H-12);
 }
 function matrixSimInit(){
-  mxInputs('A'); mxInputs('B');
-  const r=document.getElementById('mxR');
-  r.addEventListener('click',e=>{const td=e.target.closest('td'); if(td&&MX.op==='mul'){MX.sel=[+td.dataset.i,+td.dataset.j];mxRefresh();}});
+  const sizeOpts=n=>{['r','c'].forEach(k=>{const sel=document.getElementById('mx'+n+k);
+    sel.onchange=()=>{const r=+document.getElementById('mx'+n+'r').value,c=+document.getElementById('mx'+n+'c').value;mxSetSize(n,r,c);};});};
+  sizeOpts('A');sizeOpts('B');
+  mxSizeSelects();
+  mxInputs('A');mxInputs('B');
+  const groups={};MXOPS.forEach(o=>(groups[o[2]]=groups[o[2]]||[]).push(o));
+  document.getElementById('mxops').innerHTML=Object.keys(groups).map(g=>'<div class="mxgroup"><span>'+g+'</span>'+groups[g].map(o=>'<button data-op="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>').join('');
   document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{MX.op=b.dataset.op;mxRefresh();});
+  document.getElementById('mxR').addEventListener('click',e=>{const td=e.target.closest('td');if(td&&MX.op==='mul'){MX.sel=[+td.dataset.i,+td.dataset.j];mxRefresh();}});
   document.getElementById('mxk').oninput=e=>{MX.k=+e.target.value;document.getElementById('mxkv').textContent=MX.k;mxRefresh();};
-  document.getElementById('mxId').onclick=()=>{MX.A=[[1,0],[0,1]];mxSetInputs();mxRefresh();};
-  document.getElementById('mxRand').onclick=()=>{MX.A=MX.A.map(row=>row.map(()=>Math.floor(Math.random()*7)-3));mxSetInputs();mxRefresh();};
+  document.getElementById('mxpw').oninput=e=>{MX.pow=+e.target.value;document.getElementById('mxpv').textContent=MX.pow;mxRefresh();};
+  const setAll=()=>{mxInputs('A');mxInputs('B');mxRefresh();};
+  document.getElementById('mxId').onclick=()=>{const [r,c]=mxShape(MX.A);MX.A=mxZeros(r,c).map((row,i)=>row.map((_,j)=>i===j?1:0));setAll();};
+  document.getElementById('mxZero').onclick=()=>{const [r,c]=mxShape(MX.A);MX.A=mxZeros(r,c);setAll();};
+  document.getElementById('mxRand').onclick=()=>{MX.A=MX.A.map(row=>row.map(()=>Math.floor(Math.random()*7)-3));setAll();};
+  document.getElementById('mxSym').onclick=()=>{const n=MX.A.length;if(n!==MX.A[0].length){document.getElementById('mxexp').innerHTML='Symmetric needs a square A. Change A to a square size first.';return;}
+    for(let i=0;i<n;i++)for(let j=i;j<n;j++){const v=Math.floor(Math.random()*7)-3;MX.A[i][j]=v;MX.A[j][i]=v;}setAll();};
+  document.getElementById('mxDiag').onclick=()=>{const n=MX.A.length;if(n!==MX.A[0].length){document.getElementById('mxexp').innerHTML='A diagonal matrix needs a square A. Change A to a square size first.';return;}
+    MX.A=MX.A.map((row,i)=>row.map((_,j)=>i===j?Math.floor(Math.random()*7)-3:0));setAll();};
   mxRefresh();
 }
-const MATRIX_SIM='<p>Change the numbers in A and B, then pick an operation. Click a result cell in the multiply view to see which row and column produced it.</p>\n<div class="mxbtns">\n  <button data-op="add">A + B</button>\n  <button data-op="scale">k × A</button>\n  <button data-op="mul">A × B</button>\n  <button data-op="t">Transpose Aᵀ</button>\n  <button data-op="inv">Determinant and inverse</button>\n</div>\n<div id="mxkrow" style="display:none;margin:8px 0"><label>k = <span id="mxkv">2</span></label>\n  <input id="mxk" type="range" min="-3" max="3" step="1" value="2"></div>\n<div class="mxgrid">\n  <div><b>A</b><div id="mxA"></div></div>\n  <div><b>B</b><div id="mxB"></div></div>\n  <div><b>Result</b><div id="mxR"></div></div>\n</div>\n<p id="mxexp" class="mxexp"></p>\n<div class="mxbtns"><button id="mxId" class="alt">Set A to identity</button> <button id="mxRand" class="alt">Random A</button></div>\n<p><b>What A does to space</b></p>\n<canvas id="mxc" width="420" height="360" style="background:#020617;border-radius:10px;max-width:100%"></canvas>';
+
+const MATRIX_SIM='<p>Choose the size of A and B (1 to 4 rows and columns), enter numbers, then pick an operation. Operations that do not fit the sizes explain why.</p>'
++'<div class="mxctl"><div><b>A</b> size <select id="mxAr"></select> rows × <select id="mxAc"></select> columns</div>'
++'<div><b>B</b> size <select id="mxBr"></select> rows × <select id="mxBc"></select> columns</div></div>'
++'<div class="mxbtns"><button id="mxId" class="alt">A = identity</button><button id="mxZero" class="alt">A = zero</button><button id="mxRand" class="alt">A = random</button><button id="mxSym" class="alt">A = symmetric</button><button id="mxDiag" class="alt">A = diagonal</button></div>'
++'<div id="mxops"></div>'
++'<div id="mxkrow" style="display:none;margin:8px 0"><label>k = <span id="mxkv">2</span></label> <input id="mxk" type="range" min="-3" max="3" step="1" value="2"></div>'
++'<div id="mxprow" style="display:none;margin:8px 0"><label>k = <span id="mxpv">2</span></label> <input id="mxpw" type="range" min="0" max="5" step="1" value="2"></div>'
++'<div class="mxgrid"><div><b>A</b><div id="mxA"></div></div><div><b>B</b><div id="mxB"></div></div><div><b>Result</b><div id="mxR"></div></div></div>'
++'<p id="mxexp" class="mxexp"></p>'
++'<p><b>What A does to space</b> (2 × 2 only)</p>'
++'<canvas id="mxc" width="420" height="360" style="background:#020617;border-radius:10px;max-width:100%"></canvas>';
 const MATRIX={
   id:'matrices',name:'Matrices in detail',stage:1,status:'ready',
   prereq:['Linear algebra'],
@@ -833,7 +922,7 @@ function connections(t){
 const SCOL=['#22d3ee','#a78bfa','#f472b6','#fb923c'];
 function renderNav(activeId){
   document.getElementById('nav').innerHTML=
-    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.3</span></div>'+
+    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.4</span></div>'+
     `<button style="--c:#c084fc" class="${activeId==='home'?'active':''}" onclick="location.hash='home'">🏠 Start here: AI and ML basics</button>`+
     STAGES.map(s=>`<h3 style="--c:${SCOL[s.id]}">Stage ${s.id}: ${s.name}</h3>`+
       s.topics.map(t=>`<button style="--c:${SCOL[t.stage]}" class="${t.id===activeId?'active':''}${t.status==='ready'?'':' soon'}" onclick="location.hash='${t.id}'">${t.name}${t.status==='ready'?'':' (planned)'}</button>`).join('')

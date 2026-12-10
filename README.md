@@ -58,7 +58,7 @@ Version 1.2
 - Linear regression: complete, with simulation, quiz, code and lecture video.
 - Stages 2–3 topics: introductions are in place; full modules are planned.
 
-Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1), 1.3 (Matrices in detail with an operations simulation; worked examples with solutions in every math video).
+Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1), 1.3 (Matrices in detail with an operations simulation; worked examples with solutions in every math video), 1.4 (matrix simulation for any size from 1×1 to 4×4, with 14 operations: add, subtract, scalar, entrywise product, transpose, multiply, Kronecker product, determinant with steps, inverse, trace, power, solve, rank and properties).
 
 ## Content standard for math videos
 
