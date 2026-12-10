@@ -664,31 +664,68 @@ function mxRefresh(){
   document.getElementById('mxprow').style.display=(op==='pow')?'block':'none';
   MXLIVE.A=A;
 }
-function mxDraw(A,tt){if(tt===undefined)tt=1;const is2=A.length===2&&A[0].length===2;const M=is2?[[1+tt*(A[0][0]-1),tt*A[0][1]],[tt*A[1][0],1+tt*(A[1][1]-1)]]:null;
+function mxDraw(A,tt){
+  if(tt===undefined)tt=1;
   const c=document.getElementById('mxc'); if(!c) return;
   const g=c.getContext('2d'),W=c.width,H=c.height;
   g.clearRect(0,0,W,H); g.fillStyle='#020617'; g.fillRect(0,0,W,H);
-  if(A.length!==2||A[0].length!==2){g.fillStyle='#94a3b8';g.font='16px sans-serif';
-    g.fillText('The space picture is shown for a 2 × 2 matrix A.',20,H/2);return;}
-  const cx=W/2,cy=H/2;
-  const S=Math.min(32,(Math.min(W,H)/2-40)/Math.max(1,Math.hypot(M[0][0],M[1][0]),Math.hypot(M[0][1],M[1][1])));
-  const P=(x,y)=>[cx+S*(M[0][0]*x+M[0][1]*y), cy-S*(M[1][0]*x+M[1][1]*y)];
-  g.strokeStyle='#1e293b';g.lineWidth=1;
-  for(let n=-5;n<=5;n++){let a=P(n,-5),b=P(n,5);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
-    a=P(-5,n);b=P(5,n);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
-  const sq=[P(0,0),P(1,0),P(1,1),P(0,1)];
-  g.beginPath();g.moveTo(sq[0][0],sq[0][1]);sq.slice(1).forEach(p=>g.lineTo(p[0],p[1]));g.closePath();
-  g.fillStyle='rgba(56,189,248,0.25)';g.fill();
-  const arrow=(from,to,col,label)=>{g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3;
+  const m=A.length,n=A[0].length;
+  // morph on the m x n shape: M(t) = I + t(A - I), so t=0 is the identity-like map and t=1 is A
+  const M=A.map((row,i)=>row.map((v,j)=>{const d=i===j?1:0;return d+tt*(v-d);}));
+  const col=j=>M.map(r=>r[j]);
+  // project an output vector (length m) to 2D
+  const proj=v=>{
+    if(m===1) return [v[0],0];
+    if(m===2) return [v[0],v[1]];
+    return [(v[0]-v[1])*0.866,v[2]-(v[0]+v[1])*0.5];
+  };
+  const k2=Math.min(n,2);
+  let ext=1;
+  for(let j=0;j<k2;j++){const p=proj(col(j));ext+=3*Math.hypot(p[0],p[1]);}
+  const S=Math.min(60,(Math.min(W,H)/2-44)/ext);
+  const cx=W/2,cy=H/2+8;
+  const P=v=>{const p=proj(v);return [cx+S*p[0],cy-S*p[1]];};
+  const add=(a,b)=>a.map((x,i)=>x+b[i]);
+  const scl=(s,a)=>a.map(x=>s*x);
+  // input grid (only for 2 inputs): images of lines x = k and y = k
+  if(n===2){
+    g.strokeStyle='#1e293b';g.lineWidth=1;
+    for(let k=-3;k<=3;k++){
+      const pts=[];
+      for(let s=-3;s<=3;s+=0.5){pts.push(P(add(scl(k,col(0)),scl(s,col(1)))));}
+      g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+      const pts2=[];
+      for(let s=-3;s<=3;s+=0.5){pts2.push(P(add(scl(s,col(0)),scl(k,col(1)))));}
+      g.beginPath();pts2.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+    }
+  }
+  // image of the unit square (first two inputs) as a parallelogram
+  if(n>=2){
+    const o=P([0,0]),a=P(col(0)),b=P(add(col(0),col(1))),d=P(col(1));
+    g.beginPath();g.moveTo(o[0],o[1]);g.lineTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(d[0],d[1]);g.closePath();
+    g.fillStyle='rgba(56,189,248,0.25)';g.fill();
+  }
+  // columns as arrows
+  const colors=['#f472b6','#4ade80','#fbbf24','#a78bfa'];
+  const arrow=(to,color,label)=>{const from=P([0,...Array(m-1).fill(0)]);
+    g.strokeStyle=color;g.fillStyle=color;g.lineWidth=3;
     g.beginPath();g.moveTo(from[0],from[1]);g.lineTo(to[0],to[1]);g.stroke();
-    const ang=Math.atan2(to[1]-from[1],to[0]-from[0]);g.beginPath();g.moveTo(to[0],to[1]);
-    g.lineTo(to[0]-10*Math.cos(ang-0.4),to[1]-10*Math.sin(ang-0.4));g.lineTo(to[0]-10*Math.cos(ang+0.4),to[1]-10*Math.sin(ang+0.4));g.closePath();g.fill();
+    const an=Math.atan2(to[1]-from[1],to[0]-from[0]);g.beginPath();g.moveTo(to[0],to[1]);
+    g.lineTo(to[0]-10*Math.cos(an-0.4),to[1]-10*Math.sin(an-0.4));g.lineTo(to[0]-10*Math.cos(an+0.4),to[1]-10*Math.sin(an+0.4));g.closePath();g.fill();
     g.font='13px sans-serif';g.fillText(label,to[0]+6,to[1]-6);};
-  arrow(P(0,0),P(1,0),'#f472b6','column 1');
-  arrow(P(0,0),P(0,1),'#4ade80','column 2');
+  for(let j=0;j<Math.min(n,4);j++) arrow(P(col(j)),colors[j],'column '+(j+1));
+  // caption
   g.fillStyle='#cbd5e1';g.font='13px sans-serif';
-  g.fillText('Blue area = unit square. Area scale = |det A| = '+mxFmt(Math.abs(A[0][0]*A[1][1]-A[0][1]*A[1][0])),12,H-12);
+  const sq=m===n;
+  let cap;
+  if(n===2&&m===2) cap='Blue area = image of the unit square. Area scale = |det A| = '+mxFmt(Math.abs(mxDet(A)));
+  else if(sq&&n>=3) cap='Square A: volume scale = |det A| = '+mxFmt(Math.abs(mxDet(A)))+' (shown only as arrows)';
+  else cap='Input has '+n+' dimension'+(n>1?'s':'')+', output has '+m+'. Rank = '+mxRank(A)+'.';
+  g.fillText(cap,12,H-12);
+  const dims=m>=3?'isometric view of 3 outputs':'view of 2 outputs';
+  g.fillStyle='#94a3b8';g.fillText(dims+' · A is '+m+' × '+n,12,20);
 }
+
 function matrixSimInit(){
   liveRun('mxc',(g,c,t)=>{const tt=0.5-0.5*Math.cos(2*Math.PI*t/5);mxDraw(MXLIVE.A,tt);lvText(g,'Live morph: t = '+tt.toFixed(2)+' (identity at t=0, A at t=1)',16,c.height-30,'#fbbf24');});
   const sizeOpts=n=>{['r','c'].forEach(k=>{const sel=document.getElementById('mx'+n+k);
@@ -1416,7 +1453,7 @@ function connections(t){
 const SCOL=['#22d3ee','#a78bfa','#f472b6','#fb923c'];
 function renderNav(activeId){
   document.getElementById('nav').innerHTML=
-    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.6</span></div>'+
+    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.7</span></div>'+
     `<button style="--c:#c084fc" class="${activeId==='home'?'active':''}" onclick="location.hash='home'">🏠 Start here: AI and ML basics</button>`+
     STAGES.map(s=>`<h3 style="--c:${SCOL[s.id]}">Stage ${s.id}: ${s.name}</h3>`+
       s.topics.map(t=>`<button style="--c:${SCOL[t.stage]}" class="${t.id===activeId?'active':''}${t.status==='ready'?'':' soon'}" onclick="location.hash='${t.id}'">${t.name}${t.status==='ready'?'':' (planned)'}</button>`).join('')
