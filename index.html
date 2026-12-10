@@ -193,7 +193,7 @@ const COMPUTERS={
   next:['Python programming'],
   video:'videos/computers.mp4',
   sim:false,
-  simHtml:simHtml_git,simInit:init_git,
+  simHtml:simHtml_git,simInit:init_git,liveHtml:liveHtml_git,liveInit:liveInit_git,
   theory:[
     {h:"What it is and why it matters",p:"<p>Machine learning projects are folders of code, data, and results. Before any model, you need to find files, run programs, and keep a safe record of every change. These skills are called <b>computer literacy</b>, and <b>Git</b> is the standard tool for recording changes.</p>"},
     {h:"Files and folders: a standard layout",p:"<ul>\n<li><b>data/</b>: raw datasets. Never edit the raw file; keep it as the record of truth.</li>\n<li><b>notebooks/</b> or <b>src/</b>: your code and experiments.</li>\n<li><b>results/</b>: charts, saved models, and reports.</li>\n</ul>\n<p>Use short names with no spaces, such as <code>sales_2026.csv</code>. Spaces and brackets cause errors in code and on the command line.</p>"},
@@ -230,7 +230,7 @@ const PYTHON={
   next:['NumPy, pandas and Matplotlib'],
   video:'videos/python.mp4',
   sim:false,
-  simHtml:simHtml_python,simInit:init_python,
+  simHtml:simHtml_python,simInit:init_python,liveHtml:liveHtml_python,liveInit:liveInit_python,
   theory:[
     {h:"What it is and why it matters",p:"<p>Python is a readable programming language. Its code looks close to plain English, it has a huge set of libraries, and it is the main language for data science and AI.</p>"},
     {h:"Variables and types",p:"<p>A <b>variable</b> is a name that stores a value, written with <code>=</code>. Every value has a <b>type</b>:</p>\n<table class=\"cmp\"><tr><th>Type</th><th>Meaning</th><th>Example</th></tr>\n<tr><td><code>int</code></td><td>Whole number</td><td><code>age = 29</code></td></tr>\n<tr><td><code>float</code></td><td>Decimal number</td><td><code>height_m = 1.62</code></td></tr>\n<tr><td><code>str</code></td><td>Text, in quotes</td><td><code>name = \"Asha\"</code></td></tr>\n<tr><td><code>bool</code></td><td>True or False</td><td><code>is_adult = age &gt;= 18</code></td></tr></table>"},
@@ -272,7 +272,7 @@ const PYDATA={
   next:['Data cleaning and exploration','Linear algebra'],
   video:'videos/pydata.mp4',
   sim:false,
-  simHtml:simHtml_pydata,simInit:init_pydata,
+  simHtml:simHtml_pydata,simInit:init_pydata,liveHtml:liveHtml_pydata,liveInit:liveInit_pydata,
   theory:[
     {h:"What it is and why it matters",p:"<p>Almost every data project uses three libraries: <b>NumPy</b> for fast arrays of numbers, <b>pandas</b> for tables, and <b>Matplotlib</b> for charts.</p>"},
     {h:"NumPy arrays: shape and element-wise maths",p:"<p>An <b>array</b> holds numbers of one type. Its <b>shape</b> says how many items it has in each direction.</p>\n<pre>import numpy as np\na = np.array([1, 2, 3])\nprint(a.shape)     # (3,)\nprint(a * 2)       # [2 4 6]  each element doubles\nprint(a.sum())     # 6</pre>\n<p>Operations apply to every element at once. This is much faster than a Python loop.</p>"},
@@ -313,7 +313,7 @@ const CLEANING={
   next:['What machine learning is'],
   video:'videos/cleaning.mp4',
   sim:false,
-  simHtml:simHtml_cleaning,simInit:init_cleaning,
+  simHtml:simHtml_cleaning,simInit:init_cleaning,liveHtml:liveHtml_cleaning,liveInit:liveInit_cleaning,
   theory:[
     {h:"What it is and why it matters",p:"<p>Models learn whatever patterns are in the data, including the mistakes. <b>Data cleaning</b> finds and fixes those mistakes before modelling. It often takes most of a project's time.</p>"},
     {h:"Step 1: explore first",p:"<p>Check the size, the column types, and the summary statistics before changing anything: <code>df.shape</code>, <code>df.info()</code>, <code>df.describe()</code>. Plot a histogram of each important column.</p>"},
@@ -354,7 +354,7 @@ const LINALG={
   next:['Linear regression','Calculus'],
   video:'videos/linalg.mp4',
   sim:false,
-  simHtml:simHtml_linalg,simInit:init_linalg,
+  simHtml:simHtml_linalg,simInit:init_linalg,liveHtml:liveHtml_linalg,liveInit:liveInit_linalg,
   theory:[
     {h:"What it is and why it matters",p:"<p>Data, images, and neural networks are stored as <b>vectors</b> (lists of numbers) and <b>matrices</b> (tables of numbers). Linear algebra is the set of rules for adding, scaling, and multiplying them.</p>"},
     {h:"Vectors: notation and meaning",p:"<p>A vector is written as a column or a row: <code>a = <span class=\"bmat\"><table class=\"bmt\"><tr><td>2</td></tr><tr><td>1</td></tr></table></span></code>. It has two parts, a <b>size</b> (how many numbers) and <b>direction</b>. Geometrically it is an arrow from the origin to the point (2, 1).</p>\n<table class=\"cmp\"><tr><th>Term</th><th>Meaning</th><th>Example for a = <span class=\"bmat\"><table class=\"bmt\"><tr><td>3</td></tr><tr><td>4</td></tr></table></span></th></tr>\n<tr><td>Length (norm)</td><td>Distance from origin, sqrt(sum of squares)</td><td>sqrt(9 + 16) = 5</td></tr>\n<tr><td>Unit vector</td><td>Length 1, same direction</td><td><span class=\"bmat\"><table class=\"bmt\"><tr><td>3</td></tr><tr><td>4</td></tr></table></span> / 5 = <span class=\"bmat\"><table class=\"bmt\"><tr><td>0.6</td></tr><tr><td>0.8</td></tr></table></span></td></tr></table>"},
@@ -391,7 +391,7 @@ const CALC={
   next:['Optimisation basics'],
   video:'videos/calc.mp4',
   sim:false,
-  simHtml:simHtml_calc,simInit:init_calc,
+  simHtml:simHtml_calc,simInit:init_calc,liveHtml:liveHtml_calc,liveInit:liveInit_calc,
   theory:[
     {h:"What it is and why it matters",p:"<p>Training a model means changing its numbers to reduce error. <b>Calculus</b> tells us how the error changes when each number changes, and in which direction to move.</p>"},
     {h:"The derivative: a rate of change",p:"<p>The derivative of f(x), written f\u2032(x) or df/dx, is the slope of the curve at x. It answers: if x increases by a tiny amount, how much does f change?</p>\n<p>Worked example: find the slope of f(x) = x\u00b2 at x = 2.</p>\n<ol>\n<li>Use a tiny step h. The slope estimate is (f(2 + h) \u2212 f(2)) / h.</li>\n<li>With h = 0.001: f(2.001) = 4.004001, so (4.004001 \u2212 4) / 0.001 = 4.001.</li>\n<li>As h shrinks, the estimate approaches 4, which is the exact derivative 2x at x = 2.</li>\n</ol>"},
@@ -425,7 +425,7 @@ const PROB={
   next:['Common distributions','Statistics'],
   video:'videos/prob.mp4',
   sim:false,
-  simHtml:simHtml_prob,simInit:init_prob,
+  simHtml:simHtml_prob,simInit:init_prob,liveHtml:liveHtml_prob,liveInit:liveInit_prob,
   theory:[
     {h:"What it is and why it matters",p:"<p>Real data is uncertain. <b>Probability</b> is a number between 0 and 1 that measures how likely an event is. A model uses probability to say how confident it is.</p>"},
     {h:"Basic rules",p:"<table class=\"cmp\"><tr><th>Rule</th><th>Statement</th><th>Example</th></tr>\n<tr><td>Range</td><td>0 \u2264 P(A) \u2264 1. Zero means impossible, one means certain.</td><td>P(rain) = 0.3</td></tr>\n<tr><td>Complement</td><td>P(not A) = 1 \u2212 P(A)</td><td>P(no rain) = 1 \u2212 0.3 = 0.7</td></tr>\n<tr><td>Addition</td><td>P(A or B) = P(A) + P(B) \u2212 P(A and B)</td><td>P(A) = 0.5, P(B) = 0.4, P(A and B) = 0.2, so P(A or B) = 0.7</td></tr>\n<tr><td>Independence</td><td>P(A and B) = P(A) \u00d7 P(B) when A and B do not affect each other</td><td>Two fair coins both heads: \u00bd \u00d7 \u00bd = \u00bc</td></tr></table>"},
@@ -457,7 +457,7 @@ const DIST={
   next:['Statistics'],
   video:'videos/dist.mp4',
   sim:false,
-  simHtml:simHtml_dist,simInit:init_dist,
+  simHtml:simHtml_dist,simInit:init_dist,liveHtml:liveHtml_dist,liveInit:liveInit_dist,
   theory:[
     {h:"What it is and why it matters",p:"<p>A <b>distribution</b> describes how likely each value is. Knowing the shape of your data tells you which methods are reasonable and which probabilities to calculate.</p>"},
     {h:"The normal distribution (bell curve)",p:"<p>Many natural measurements, such as heights, follow a bell shape set by two numbers: the <b>mean</b> \u03bc (the centre) and the <b>standard deviation</b> \u03c3 (the spread).</p>\n<table class=\"cmp\"><tr><th>Range around the mean</th><th>Share of values</th></tr>\n<tr><td>\u03bc \u00b1 1\u03c3</td><td>about 68%</td></tr>\n<tr><td>\u03bc \u00b1 2\u03c3</td><td>about 95%</td></tr>\n<tr><td>\u03bc \u00b1 3\u03c3</td><td>about 99.7%</td></tr></table>\n<p>Worked example: heights are normal with mean 170 cm and standard deviation 10 cm. What share is taller than 180 cm?</p>\n<ol>\n<li>Standardise: z = (180 \u2212 170) / 10 = 1.</li>\n<li>P(Z > 1) from a normal table is about 0.159.</li>\n<li>About 16% of people are taller than 180 cm.</li>\n</ol>"},
@@ -491,7 +491,7 @@ const STATS={
   next:['Linear regression'],
   video:'videos/stats.mp4',
   sim:false,
-  simHtml:simHtml_stats,simInit:init_stats,
+  simHtml:simHtml_stats,simInit:init_stats,liveHtml:liveHtml_stats,liveInit:liveInit_stats,
   theory:[
     {h:"What it is and why it matters",p:"<p>Statistics turns a sample into conclusions about a larger group, and tells you how much to trust them.</p>"},
     {h:"Population and sample",p:"<p>The <b>population</b> is the whole group you care about. A <b>sample</b> is the part you measured. A conclusion from a sample always has some uncertainty, which statistics measures.</p>"},
@@ -526,7 +526,7 @@ const OPTIM={
   next:['Linear regression','Logistic regression'],
   video:'videos/optim.mp4',
   sim:false,
-  simHtml:simHtml_optim,simInit:init_optim,
+  simHtml:simHtml_optim,simInit:init_optim,liveHtml:liveHtml_optim,liveInit:liveInit_optim,
   theory:[
     {h:"What it is and why it matters",p:"<p>Training a model is an optimisation problem: find the parameter values that make the <b>loss</b> (the error) as small as possible.</p>"},
     {h:"The loss function",p:"<p>The loss measures how wrong the model is. For a single number w, take L(w) = (w \u2212 3)\u00b2. It is 0 at w = 3 and grows as w moves away from 3.</p>\n<table class=\"cmp\"><tr><th>w</th><th>L(w) = (w \u2212 3)\u00b2</th></tr>\n<tr><td>0</td><td>9</td></tr><tr><td>2</td><td>1</td></tr><tr><td>3</td><td>0</td></tr><tr><td>4</td><td>1</td></tr></table>"},
@@ -662,16 +662,17 @@ function mxRefresh(){
   document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===op));
   document.getElementById('mxkrow').style.display=(op==='scale')?'block':'none';
   document.getElementById('mxprow').style.display=(op==='pow')?'block':'none';
-  mxDraw(A);
+  MXLIVE.A=A;
 }
-function mxDraw(A){
+function mxDraw(A,tt){if(tt===undefined)tt=1;const is2=A.length===2&&A[0].length===2;const M=is2?[[1+tt*(A[0][0]-1),tt*A[0][1]],[tt*A[1][0],1+tt*(A[1][1]-1)]]:null;
   const c=document.getElementById('mxc'); if(!c) return;
   const g=c.getContext('2d'),W=c.width,H=c.height;
   g.clearRect(0,0,W,H); g.fillStyle='#020617'; g.fillRect(0,0,W,H);
   if(A.length!==2||A[0].length!==2){g.fillStyle='#94a3b8';g.font='16px sans-serif';
     g.fillText('The space picture is shown for a 2 × 2 matrix A.',20,H/2);return;}
-  const S=32,cx=W/2,cy=H/2;
-  const P=(x,y)=>[cx+S*(A[0][0]*x+A[0][1]*y), cy-S*(A[1][0]*x+A[1][1]*y)];
+  const cx=W/2,cy=H/2;
+  const S=Math.min(32,(Math.min(W,H)/2-40)/Math.max(1,Math.hypot(M[0][0],M[1][0]),Math.hypot(M[0][1],M[1][1])));
+  const P=(x,y)=>[cx+S*(M[0][0]*x+M[0][1]*y), cy-S*(M[1][0]*x+M[1][1]*y)];
   g.strokeStyle='#1e293b';g.lineWidth=1;
   for(let n=-5;n<=5;n++){let a=P(n,-5),b=P(n,5);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
     a=P(-5,n);b=P(5,n);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
@@ -689,6 +690,7 @@ function mxDraw(A){
   g.fillText('Blue area = unit square. Area scale = |det A| = '+mxFmt(Math.abs(A[0][0]*A[1][1]-A[0][1]*A[1][0])),12,H-12);
 }
 function matrixSimInit(){
+  liveRun('mxc',(g,c,t)=>{const tt=0.5-0.5*Math.cos(2*Math.PI*t/5);mxDraw(MXLIVE.A,tt);lvText(g,'Live morph: t = '+tt.toFixed(2)+' (identity at t=0, A at t=1)',16,c.height-30,'#fbbf24');});
   const sizeOpts=n=>{['r','c'].forEach(k=>{const sel=document.getElementById('mx'+n+k);
     sel.onchange=()=>{const r=+document.getElementById('mx'+n+'r').value,c=+document.getElementById('mx'+n+'c').value;mxSetSize(n,r,c);};});};
   sizeOpts('A');sizeOpts('B');
@@ -1124,6 +1126,109 @@ function init_optim(){
   ['opW','opL','opS'].forEach(id=>document.getElementById(id).oninput=draw);draw();
 }
 
+// ===================== Live (real-time) views =====================
+const MXLIVE={A:[[1,0],[0,1]]};
+function liveRun(id,fn){const c=document.getElementById(id);if(!c)return;const st={t0:null};
+  const frame=now=>{if(document.getElementById(id)!==c)return;if(st.t0===null)st.t0=now;fn(c.getContext('2d'),c,(now-st.t0)/1000,st);requestAnimationFrame(frame);};
+  requestAnimationFrame(frame);}
+function lvBg(g,c){g.fillStyle='#020617';g.fillRect(0,0,c.width,c.height);}
+function lvText(g,s,x,y,col){g.fillStyle=col||'#cbd5e1';g.font='14px sans-serif';g.fillText(s,x,y);}
+const LVCANVAS=(id,w,h)=>`<canvas id="${id}" width="${w}" height="${h}" style="background:#020617;border-radius:10px;max-width:100%"></canvas>`;
+
+function liveHtml_git(){return LVCANVAS('lv_git',640,150)+'<p>A file moves from the working folder to the staging area to the repository: <i>edit → add → commit</i>.</p>';}
+function liveInit_git(){liveRun('lv_git',(g,c,t)=>{lvBg(g,c);
+  [['Working folder',60],['Staging area',250],['Repository',440]].forEach(([n,x])=>{g.strokeStyle='#334155';g.lineWidth=2;g.strokeRect(x,30,160,60);lvText(g,n,x+14,66,'#e2e8f0');});
+  const cyc=(t%4.5)/1.5,stage=Math.floor(cyc),f=cyc-stage;
+  let px=stage===0?140+190*f:stage===1?330+190*f:520;
+  g.fillStyle='#fbbf24';g.beginPath();g.arc(px,60,8,0,Math.PI*2);g.fill();
+  lvText(g,['edit train.py','git add: staged','git commit: saved'][Math.min(stage,2)],20,130,'#fbbf24');});}
+
+function liveHtml_python(){return LVCANVAS('lv_py',640,200)+'<p>Each bar is one score. The total grows line by line, just as the loop does.</p>';}
+function liveInit_python(){const sc=[72,85,90,64];liveRun('lv_py',(g,c,t)=>{lvBg(g,c);
+  const step=(t%6)/1.2,k=Math.min(Math.floor(step),sc.length),f=step-Math.floor(step);let tot=0;
+  sc.forEach((v,i)=>{const full=i<k,part=i===k&&k<sc.length;const fill=full?1:part?f:0;const x=60+i*140;
+    g.strokeStyle='#334155';g.strokeRect(x,160-v*1.6,70,v*1.6);
+    g.fillStyle=full?'#4ade80':'#38bdf8';g.fillRect(x+1,160-v*1.6*fill,68,v*1.6*fill);
+    lvText(g,'score '+v,x,180);
+    if(full)tot+=v;else if(part)tot+=v*f;});
+  lvText(g,'total = '+Math.round(tot),20,28,'#fbbf24');lvText(g,k>=sc.length?'average = '+(tot/sc.length).toFixed(2):'running...',300,28,'#cbd5e1');});}
+
+function liveHtml_pydata(){return LVCANVAS('lv_pd',640,260)+'<p>The pink threshold line moves on its own. Rows above it are the ones <code>df[df["price"] &gt; threshold]</code> keeps.</p>';}
+function liveInit_pydata(){liveRun('lv_pd',(g,c,t)=>{lvBg(g,c);const W=c.width,H=c.height,P=40;
+  const th=200+150*Math.sin(t*0.7);const X=x=>P+(x-30)/100*(W-P-20),Y=y=>H-P-(y-50)/310*(H-P-20);
+  g.strokeStyle='#475569';g.strokeRect(P,10,W-P-10,H-P-10);
+  g.setLineDash([5,4]);g.strokeStyle='#f472b6';g.beginPath();g.moveTo(P,Y(th));g.lineTo(W-10,Y(th));g.stroke();g.setLineDash([]);
+  let hits=0;SIM_HOUSES.forEach(r=>{const hit=r[1]>th;if(hit)hits++;g.beginPath();g.arc(X(r[0]),Y(r[1]),6,0,Math.PI*2);g.fillStyle=hit?'#4ade80':'#38bdf8';g.fill();});
+  lvText(g,'threshold = '+Math.round(th)+'   rows kept: '+hits+' of '+SIM_HOUSES.length,P,28,'#fbbf24');});}
+
+function liveHtml_cleaning(){return LVCANVAS('lv_cl',640,170)+'<p>The ages on a number line. Dashed lines are the outlier fences from the IQR rule; the pulsing dot is the value outside them.</p>';}
+function liveInit_cleaning(){const ages=[25,31,31,240,28,33];liveRun('lv_cl',(g,c,t)=>{lvBg(g,c);
+  const sorted=[...ages].sort((a,b)=>a-b);const q1=simPct(sorted,0.25),q3=simPct(sorted,0.75),iqr=q3-q1,lo=q1-1.5*iqr,hi=q3+1.5*iqr;
+  const X=x=>40+(x-0)/260*(c.width-80),y0=110;
+  g.strokeStyle='#475569';g.beginPath();g.moveTo(40,y0);g.lineTo(c.width-40,y0);g.stroke();
+  [lo,hi].forEach(f=>{g.setLineDash([5,4]);g.strokeStyle='#f472b6';g.beginPath();g.moveTo(X(Math.max(0,f)),y0-40);g.lineTo(X(Math.max(0,f)),y0+40);g.stroke();g.setLineDash([]);});
+  ages.forEach(a=>{const out=a<lo||a>hi;const r=out?7+3*Math.sin(t*4):6;g.beginPath();g.arc(X(a),y0,r,0,Math.PI*2);g.fillStyle=out?'#f472b6':'#4ade80';g.fill();lvText(g,String(a),X(a)-8,y0+26);});
+  lvText(g,'Q1 '+simFmtSafe(q1)+'   Q3 '+simFmtSafe(q3)+'   fences '+simFmtSafe(lo)+' to '+simFmtSafe(hi),20,28,'#fbbf24');});}
+function simFmtSafe(v){return (Math.round(v*10)/10).toString();}
+
+function liveHtml_linalg(){return LVCANVAS('lv_la',640,260)+'<p>Vector a (pink) and vector b (green) turn in real time. The dot product a·b equals |a||b| cos(angle), so it rises and falls with the angle.</p>';}
+function liveInit_linalg(){liveRun('lv_la',(g,c,t)=>{lvBg(g,c);const cx=c.width/2,cy=c.height/2,S=24;
+  const phi=1.2+1.1*Math.sin(t*0.6);const th=t*0.35;
+  const a=[3*Math.cos(th),3*Math.sin(th)],b=[2*Math.cos(th+phi),2*Math.sin(th+phi)];
+  const P=p=>[cx+S*p[0],cy-S*p[1]];
+  g.strokeStyle='#1e293b';g.beginPath();g.moveTo(0,cy);g.lineTo(c.width,cy);g.moveTo(cx,0);g.lineTo(cx,c.height);g.stroke();
+  const arrow=(v,col)=>{const[x,y]=P(v);const[x0,y0]=P([0,0]);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3;g.beginPath();g.moveTo(x0,y0);g.lineTo(x,y);g.stroke();
+    const an=Math.atan2(y-y0,x-x0);g.beginPath();g.moveTo(x,y);g.lineTo(x-10*Math.cos(an-0.4),y-10*Math.sin(an-0.4));g.lineTo(x-10*Math.cos(an+0.4),y-10*Math.sin(an+0.4));g.closePath();g.fill();};
+  arrow(a,'#f472b6');arrow(b,'#4ade80');
+  const dot=a[0]*b[0]+a[1]*b[1];
+  lvText(g,'angle = '+Math.round(phi*180/Math.PI)+'°   a·b = '+dot.toFixed(2)+'   (|a||b| cos angle)',16,26,'#fbbf24');});}
+
+function liveHtml_calc(){return LVCANVAS('lv_ca',640,260)+'<p>The step h shrinks by itself, and x moves along the curve. The green secant turns into the pink tangent as h goes to 0.</p>';}
+function liveInit_calc(){liveRun('lv_ca',(g,c,t)=>{lvBg(g,c);const W=c.width,H=c.height,S=30,cx=W/2,cy=H-50;
+  const f=u=>u*u;const x=1+0.8*Math.sin(t*0.6);const h=Math.max(0.01,1-((t%6)/6)*0.99);
+  const P=p=>[cx+S*p[0],cy-S*p[1]];
+  g.strokeStyle='#1e293b';g.beginPath();g.moveTo(0,cy);g.lineTo(W,cy);g.moveTo(cx,0);g.lineTo(cx,H);g.stroke();
+  g.beginPath();g.strokeStyle='#38bdf8';g.lineWidth=3;for(let u=-3;u<=3.2;u+=0.05){const p=P([u,f(u)]);u<=-3.0001?g.moveTo(p[0],p[1]):g.lineTo(p[0],p[1]);}g.stroke();
+  const line=(x0,y0,s,col,dash)=>{g.strokeStyle=col;g.lineWidth=2.5;g.setLineDash(dash?[6,5]:[]);g.beginPath();const a=P([x0-3,y0+s*(-3)]),b=P([x0+3,y0+s*3]);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);};
+  const sec=(f(x+h)-f(x))/h;line(x,f(x),sec,'#4ade80',true);line(x,f(x),2*x,'#f472b6',false);
+  [[x,f(x)],[x+h,f(x+h)]].forEach(p=>{const q=P(p);g.beginPath();g.arc(q[0],q[1],5,0,Math.PI*2);g.fillStyle='#fbbf24';g.fill();});
+  lvText(g,'h = '+h.toFixed(2)+'   secant slope = '+sec.toFixed(3)+'   exact 2x = '+(2*x).toFixed(3),16,26,'#fbbf24');});}
+
+function liveHtml_prob(){return LVCANVAS('lv_pr',640,220)+'<p>Dice are rolled live, about 30 times per frame. Watch the share of 7s settle near 1/6 ≈ 0.167.</p>';}
+function liveInit_prob(){liveRun('lv_pr',(g,c,t,st)=>{if(!st.counts){st.counts=Array(11).fill(0);st.n=0;}
+  for(let i=0;i<30;i++){const s=(1+Math.floor(Math.random()*6))+(1+Math.floor(Math.random()*6));st.counts[s-2]++;st.n++;}
+  lvBg(g,c);const W=c.width,H=c.height,mx=Math.max(1,...st.counts),bw=(W-40)/11;
+  st.counts.forEach((v,k)=>{const h=(H-50)*v/mx;g.fillStyle=k+2===7?'#4ade80':'#38bdf8';g.fillRect(20+k*bw+4,H-30-h,bw-8,h);g.fillStyle='#94a3b8';g.font='12px sans-serif';g.fillText(String(k+2),20+k*bw+bw/2-6,H-10);});
+  lvText(g,'rolls: '+st.n+'   share of 7s: '+(st.counts[5]/st.n).toFixed(3)+'   (exact 0.167)',16,24,'#fbbf24');});}
+
+function liveHtml_dist(){return LVCANVAS('lv_di',640,240)+'<p>Samples from a normal distribution pile up into the histogram. The blue curve is the exact bell shape it approaches.</p>';}
+function liveInit_dist(){liveRun('lv_di',(g,c,t,st)=>{if(!st.bins){st.bins=Array(40).fill(0);st.n=0;}
+  for(let i=0;i<40;i++){const x=simNormal();const k=Math.floor((x+4)/0.2);if(k>=0&&k<40){st.bins[k]++;}st.n++;}
+  lvBg(g,c);const W=c.width,H=c.height,bw=(W-40)/40;const dens=st.bins.map(b=>b/(st.n*0.2));const mxd=0.5;
+  dens.forEach((d,k)=>{const h=Math.min(H-40,(H-40)*d/mxd);g.fillStyle='rgba(74,222,128,.6)';g.fillRect(20+k*bw,H-30-h,bw-2,h);});
+  g.beginPath();g.strokeStyle='#38bdf8';g.lineWidth=3;for(let x=-4;x<=4;x+=0.05){const d=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);const px=20+(x+4)/0.2*bw*0.99,py=H-30-(H-40)*d/mxd;x<=-4.0001?g.moveTo(px,py):g.lineTo(px,py);}g.stroke();
+  lvText(g,'samples: '+st.n,16,24,'#fbbf24');});}
+
+function liveHtml_stats(){return LVCANVAS('lv_st',640,300)+'<p>A new 95% confidence interval is added every half second. Pink intervals miss the true mean 50.</p>';}
+function liveInit_stats(){liveRun('lv_st',(g,c,t,st)=>{if(!st.lines){st.lines=[];st.last=-1;st.miss=0;}
+  if(t-st.last>0.5){st.last=t;const k=20;let s=0;const xs=[];for(let i=0;i<k;i++){const x=50+8*simNormal();xs.push(x);s+=x;}
+    const m=s/k;let ss=0;xs.forEach(x=>ss+=(x-m)**2);const se=Math.sqrt(ss/(k-1))/Math.sqrt(k);const lo=m-1.96*se,hi=m+1.96*se;const miss=!(lo<=50&&50<=hi);
+    st.lines.push({lo,hi,mean:m,miss});if(miss)st.miss++;if(st.lines.length>14)st.lines.shift();}
+  lvBg(g,c);const W=c.width,H=c.height;const X=x=>20+(x-30)/40*(W-40),Y=i=>20+i*(H-40)/14;
+  g.strokeStyle='#f472b6';g.setLineDash([5,4]);g.beginPath();g.moveTo(X(50),0);g.lineTo(X(50),H);g.stroke();g.setLineDash([]);
+  st.lines.forEach((L,i)=>{g.strokeStyle=L.miss?'#f472b6':'#38bdf8';g.lineWidth=2.5;g.beginPath();g.moveTo(X(L.lo),Y(i)+10);g.lineTo(X(L.hi),Y(i)+10);g.stroke();g.beginPath();g.fillStyle='#fbbf24';g.arc(X(L.mean),Y(i)+10,3.5,0,Math.PI*2);g.fill();});
+  lvText(g,'intervals: '+st.lines.length+'   missed 50: '+st.miss,16,H-8,'#fbbf24');});}
+
+function liveHtml_optim(){return LVCANVAS('lv_op',640,260)+'<p>A ball rolls downhill on the loss curve L(w) = (w − 3)². Each step moves it against the slope. It restarts every 8 seconds.</p>';}
+function liveInit_optim(){liveRun('lv_op',(g,c,t,st)=>{const W=c.width,H=c.height;
+  const X=x=>20+(x+2)/10*(W-40),Y=y=>H-20-Math.min(y,40)/40*(H-40);
+  const cyc=t%8;if(st.cyc===undefined||cyc<st.cyc){st.w=-1.5;st.path=[-1.5];st.nextStep=0;}st.cyc=cyc;
+  if(cyc>=st.nextStep&&st.path.length<30){st.w=st.w-0.15*2*(st.w-3);st.path.push(st.w);st.nextStep=cyc+0.25;}
+  lvBg(g,c);g.beginPath();g.strokeStyle='#38bdf8';g.lineWidth=3;for(let x=-2;x<=8;x+=0.1){const p=[X(x),Y((x-3)**2)];x<=-2.0001?g.moveTo(p[0],p[1]):g.lineTo(p[0],p[1]);}g.stroke();
+  g.strokeStyle='#f472b6';g.lineWidth=1.5;g.beginPath();st.path.forEach((p,i)=>{const q=[X(p),Y((p-3)**2)];i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();
+  const w=st.w;g.beginPath();g.fillStyle='#4ade80';g.arc(X(w),Y((w-3)**2)-6,7,0,Math.PI*2);g.fill();
+  lvText(g,'step '+(st.path.length-1)+'   w = '+w.toFixed(3)+'   loss = '+((w-3)**2).toFixed(3),16,24,'#fbbf24');});}
+
 function planned(id,name,stage,prereq,next){return{id,name,stage,status:'planned',prereq,next};}
 const STAGES=[
   {id:0,name:'Foundations',topics:[
@@ -1311,7 +1416,7 @@ function connections(t){
 const SCOL=['#22d3ee','#a78bfa','#f472b6','#fb923c'];
 function renderNav(activeId){
   document.getElementById('nav').innerHTML=
-    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.5</span></div>'+
+    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.6</span></div>'+
     `<button style="--c:#c084fc" class="${activeId==='home'?'active':''}" onclick="location.hash='home'">🏠 Start here: AI and ML basics</button>`+
     STAGES.map(s=>`<h3 style="--c:${SCOL[s.id]}">Stage ${s.id}: ${s.name}</h3>`+
       s.topics.map(t=>`<button style="--c:${SCOL[t.stage]}" class="${t.id===activeId?'active':''}${t.status==='ready'?'':' soon'}" onclick="location.hash='${t.id}'">${t.name}${t.status==='ready'?'':' (planned)'}</button>`).join('')
@@ -1439,6 +1544,7 @@ function render(){
 
 `:''}
     ${t.simHtml?`<h2>Interactive simulation</h2><div class="card">${typeof t.simHtml==='function'?t.simHtml():t.simHtml}</div>`:''}
+    ${t.liveHtml?`<h2>Real-time view</h2><div class="card">${typeof t.liveHtml==='function'?t.liveHtml():t.liveHtml}</div>`:''}
 
     <h2>Video lesson</h2>
     <div class="card"><video id="lessonvid" controls preload="metadata" width="100%" src="${t.video}"></video><p id="vidmsg" style="display:none;color:#fbbf24;margin:10px 0 0">The video file could not be found. Keep the folder layout from the download: index.html and the videos folder must sit side by side. On Windows, double-click start-studio.bat to open the studio through a local server, then pick the topic again.</p></div>
@@ -1458,6 +1564,7 @@ function render(){
 
   if(t.sim) setupSim();
   if(t.simInit) t.simInit();
+  if(t.liveInit) t.liveInit();
   renderQuiz(t);
   const lv=document.getElementById('lessonvid');
   if(lv) lv.addEventListener('error',()=>{document.getElementById('vidmsg').style.display='block';});

@@ -51,7 +51,7 @@ The scripts were written in a Linux sandbox, so the default paths are placeholde
 
 ## Course status
 
-Version 1.5
+Version 1.6
 
 - Stage 0 (Foundations): computer literacy and Git, Python, NumPy/pandas/Matplotlib, data cleaning. Complete, with videos.
 - Interactive simulation for every ready topic (Git, Python, pandas, cleaning, vectors, calculus, probability, distributions, statistics, gradient descent).
@@ -59,7 +59,7 @@ Version 1.5
 - Linear regression: complete, with simulation, quiz, code and lecture video.
 - Stages 2–3 topics: introductions are in place; full modules are planned.
 
-Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1), 1.3 (Matrices in detail with an operations simulation; worked examples with solutions in every math video), 1.4 (matrix simulation for any size from 1×1 to 4×4, with 14 operations: add, subtract, scalar, entrywise product, transpose, multiply, Kronecker product, determinant with steps, inverse, trace, power, solve, rank and properties). 1.5: every ready topic has a PDF-style explanation (definition, notation, types, step-by-step numeric examples, traps, real-world uses, what comes next, with matrices and vectors in bracket form) and an interactive simulation.
+Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1), 1.3 (Matrices in detail with an operations simulation; worked examples with solutions in every math video), 1.4 (matrix simulation for any size from 1×1 to 4×4, with 14 operations: add, subtract, scalar, entrywise product, transpose, multiply, Kronecker product, determinant with steps, inverse, trace, power, solve, rank and properties). 1.6: a real-time view for every ready topic (animated, updates by itself), and a live morph of the matrix picture from the identity to A. 1.5: every ready topic has a PDF-style explanation (definition, notation, types, step-by-step numeric examples, traps, real-world uses, what comes next, with matrices and vectors in bracket form) and an interactive simulation.
 
 ## Content standard for math videos
 
@@ -80,5 +80,6 @@ Every topic in the studio follows the same structure, modelled on the reference 
 7. What comes next.
 
 Every topic also includes an interactive simulation the learner can change (sliders, buttons, or
-step-through runs) that shows the result update. New topics must follow this standard, and math
+step-through runs) that shows the result update, and a real-time view: an animated canvas that
+runs on its own, so the idea moves rather than sitting as a picture. New topics must follow this standard, and math
 topics must also include a video with worked examples (see the math video standard above).
