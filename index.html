@@ -1845,7 +1845,7 @@ function connections(t){
 const SCOL=['#22d3ee','#a78bfa','#f472b6','#fb923c'];
 function renderNav(activeId){
   document.getElementById('nav').innerHTML=
-    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.7</span></div>'+
+    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.8</span></div>'+
     `<button style="--c:#c084fc" class="${activeId==='home'?'active':''}" onclick="location.hash='home'">🏠 Start here: AI and ML basics</button>`+
     STAGES.map(s=>`<h3 style="--c:${SCOL[s.id]}">Stage ${s.id}: ${s.name}</h3>`+
       s.topics.map(t=>`<button style="--c:${SCOL[t.stage]}" class="${t.id===activeId?'active':''}${t.status==='ready'?'':' soon'}" onclick="location.hash='${t.id}'">${t.name}${t.status==='ready'?'':' (planned)'}</button>`).join('')
