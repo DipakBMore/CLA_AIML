@@ -353,6 +353,7 @@ const LINALG={
   prereq:['NumPy, pandas and Matplotlib'],
   next:['Linear regression','Calculus'],
   video:'videos/linalg.mp4',
+  extraVideos:[{title:"New section: Projections and least squares",src:"videos/linalg_ext.mp4"}],
   sim:false,
   simHtml:simHtml_linalg,simInit:init_linalg,liveHtml:liveHtml_linalg,liveInit:liveInit_linalg,
   theory:[
@@ -361,6 +362,7 @@ const LINALG={
     {h:"Adding and scaling vectors",p:"<ol>\n<li>Add entry by entry: <span class=\"bmat\"><table class=\"bmt\"><tr><td>1</td></tr><tr><td>2</td></tr></table></span> + <span class=\"bmat\"><table class=\"bmt\"><tr><td>3</td></tr><tr><td>4</td></tr></table></span> = <span class=\"bmat\"><table class=\"bmt\"><tr><td>1 + 3</td></tr><tr><td>2 + 4</td></tr></table></span> = <span class=\"bmat\"><table class=\"bmt\"><tr><td>4</td></tr><tr><td>6</td></tr></table></span>.</li>\n<li>Scale every entry: 2 \u00d7 <span class=\"bmat\"><table class=\"bmt\"><tr><td>1</td></tr><tr><td>2</td></tr></table></span> = <span class=\"bmat\"><table class=\"bmt\"><tr><td>2</td></tr><tr><td>4</td></tr></table></span>.</li>\n</ol>\n<p>Geometrically, adding means placing one arrow after the other.</p>"},
     {h:"Dot product: the core operation",p:"<p>Multiply matching entries and add the results:</p>\n<ol>\n<li><span class=\"bmat\"><table class=\"bmt\"><tr><td>1</td></tr><tr><td>2</td></tr></table></span> \u00b7 <span class=\"bmat\"><table class=\"bmt\"><tr><td>3</td></tr><tr><td>4</td></tr></table></span> = (1 \u00d7 3) + (2 \u00d7 4)</li>\n<li>= 3 + 8 = <b>11</b>.</li>\n</ol>\n<p>The dot product is large when the two vectors point in similar directions, and zero when they are at right angles.</p>"},
     {h:"Angle between vectors",p:"<p>Using the dot product, the angle \u03b8 between a and b satisfies cos \u03b8 = (a \u00b7 b) / (|a| \u00d7 |b|).</p>\n<p>Worked example with a = <span class=\"bmat\"><table class=\"bmt\"><tr><td>1</td></tr><tr><td>2</td></tr></table></span> and b = <span class=\"bmat\"><table class=\"bmt\"><tr><td>3</td></tr><tr><td>4</td></tr></table></span>:</p>\n<ol>\n<li>a \u00b7 b = 11, |a| = sqrt(5) = 2.236, |b| = 5.</li>\n<li>cos \u03b8 = 11 / (2.236 \u00d7 5) = 0.984.</li>\n<li>\u03b8 = arccos(0.984) \u2248 10.3\u00b0. The arrows are close in direction.</li>\n</ol>"},
+    {h:"Projections and least squares",p:"<p>A <b>projection</b> finds the closest point to a vector b along a direction a. Least squares, the method behind linear regression, is exactly this idea.</p><div class=\"eq\">proj = (a\u00b7b / a\u00b7a) \u00d7 a</div><p>Example: a = (2, 1) and b = (3, 3). Then a\u00b7b = 9 and a\u00b7a = 5, so proj = (9/5) \u00d7 (2, 1) = (3.6, 1.8).</p><p>Check: the leftover b \u2212 proj = (\u22120.6, 1.2) is perpendicular to a, because (\u22120.6)(2) + (1.2)(1) = 0.</p>"},
     {h:"Common mistakes",p:"<ul>\n<li>Adding vectors of different sizes. Entries must line up.</li>\n<li>Confusing the dot product (a single number) with the element-wise product (a list of numbers).</li>\n</ul>"},
     {h:"Real-world uses",p:"<ul><li>Each customer is a vector of features such as age, income, and purchases. Comparing customers is a dot product.</li>\n<li>Search engines compare the vector of a query with the vectors of documents to rank results.</li></ul>"},
     {h:"Where this leads next",p:"<p>Next: Matrices in detail, where many vectors are stacked into a table and multiplied.</p>"}
@@ -368,7 +370,8 @@ const LINALG={
   quiz:[
     {q:'What is the dot product of [1, 2] and [3, 4]?',opts:['10','11','7'],a:1,why:'1×3 + 2×4 = 3 + 8 = 11.'},
     {q:'Which operation changes a vector using a matrix?',opts:['Matrix times vector','Adding two numbers','Taking an average'],a:0,why:'Matrix times vector is the standard way to transform a vector.'},
-    {q:'Why is the transpose useful?',opts:['It makes numbers larger','It rearranges rows and columns, which many formulas need','It removes all zeros'],a:1,why:'The transpose rearranges rows and columns; least-squares formulas use it.'}
+    {q:'Why is the transpose useful?',opts:['It makes numbers larger','It rearranges rows and columns, which many formulas need','It removes all zeros'],a:1,why:'The transpose rearranges rows and columns; least-squares formulas use it.'},
+    {q:"Project b = (3, 3) onto a = (2, 1). What is the projection?",opts:["(3.6, 1.8)", "(3, 3)", "(2, 1)"],a:0,why:"(9/5) \u00d7 (2, 1) = (3.6, 1.8)."}
   ],
   code:String.raw`import numpy as np
 
@@ -424,6 +427,7 @@ const PROB={
   prereq:['Linear algebra'],
   next:['Common distributions','Statistics'],
   video:'videos/prob.mp4',
+  extraVideos:[{title:"New section: Expectation and variance",src:"videos/prob_ext.mp4"}],
   sim:false,
   simHtml:simHtml_prob,simInit:init_prob,liveHtml:liveHtml_prob,liveInit:liveInit_prob,
   theory:[
@@ -431,6 +435,7 @@ const PROB={
     {h:"Basic rules",p:"<table class=\"cmp\"><tr><th>Rule</th><th>Statement</th><th>Example</th></tr>\n<tr><td>Range</td><td>0 \u2264 P(A) \u2264 1. Zero means impossible, one means certain.</td><td>P(rain) = 0.3</td></tr>\n<tr><td>Complement</td><td>P(not A) = 1 \u2212 P(A)</td><td>P(no rain) = 1 \u2212 0.3 = 0.7</td></tr>\n<tr><td>Addition</td><td>P(A or B) = P(A) + P(B) \u2212 P(A and B)</td><td>P(A) = 0.5, P(B) = 0.4, P(A and B) = 0.2, so P(A or B) = 0.7</td></tr>\n<tr><td>Independence</td><td>P(A and B) = P(A) \u00d7 P(B) when A and B do not affect each other</td><td>Two fair coins both heads: \u00bd \u00d7 \u00bd = \u00bc</td></tr></table>"},
     {h:"Conditional probability",p:"<p>P(A | B) is the probability of A <b>given that B has happened</b>:</p>\n<p>P(A | B) = P(A and B) / P(B)</p>\n<p>Worked example: a bag has 3 red and 2 blue balls. Draw one red ball, then draw again without replacing it. The chance the second ball is blue is 2 / 4 = 0.5, because the first draw left 4 balls, 2 of them blue.</p>"},
     {h:"Bayes' rule: reversing a condition",p:"<p>Bayes' rule flips a conditional: P(A | B) = P(B | A) \u00d7 P(A) / P(B).</p>\n<p>Worked example: 1% of people have a disease. A test catches 90% of cases and gives a false alarm for 5% of healthy people. If a test is positive, what is P(disease | positive)?</p>\n<ol>\n<li>P(disease and +) = 0.01 \u00d7 0.90 = 0.009.</li>\n<li>P(healthy and +) = 0.99 \u00d7 0.05 = 0.0495.</li>\n<li>P(disease | +) = 0.009 / (0.009 + 0.0495) = 0.154.</li>\n</ol>\n<p>Only about 15% of positive results are true cases, even though the test is 90% accurate.</p>"},
+    {h:"Expectation and variance",p:"<p>The <b>expected value</b> E[X] is the long-run average of a random variable. The <b>variance</b> measures spread around that average.</p><div class=\"eq\">E[X] = \u03a3 x \u00d7 P(x)</div><div class=\"eq\">Var(X) = E[X\u00b2] \u2212 (E[X])\u00b2</div><p>Example: one fair die. E[X] = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5. E[X\u00b2] = (1 + 4 + 9 + 16 + 25 + 36) / 6 = 15.167. Var = 15.167 \u2212 3.5\u00b2 = 2.917.</p>"},
     {h:"Common mistakes",p:"<ul>\n<li><b>Ignoring the base rate</b>: a rare condition with an accurate test still gives mostly false alarms, as above.</li>\n<li>Assuming events are independent when they are not. Two days of weather are not independent.</li>\n</ul>"},
     {h:"Real-world uses",p:"<ul><li>Spam filters estimate the probability that an email is spam from its words.</li>\n<li>Weather forecasts state a chance of rain, which is a probability.</li></ul>"},
     {h:"Where this leads next",p:"<p>Next: Common distributions, which describe the full pattern of probabilities for a value.</p>"}
@@ -438,7 +443,8 @@ const PROB={
   quiz:[
     {q:'Two fair coins are tossed. What is P(both heads)?',opts:['1/2','1/4','1/3'],a:1,why:'Each coin gives heads with probability 1/2, and independent events multiply: 1/2 × 1/2 = 1/4.'},
     {q:'What is the probability that a fair die shows 7?',opts:['1/6','0','7/6'],a:1,why:'A die only shows 1 to 6, so the probability of 7 is zero.'},
-    {q:'What does P(A | B) mean?',opts:['The probability of A and B together','The probability of A given that B has happened','The probability of B given A, always'],a:1,why:'The vertical bar means \'given that\'.'}
+    {q:'What does P(A | B) mean?',opts:['The probability of A and B together','The probability of A given that B has happened','The probability of B given A, always'],a:1,why:'The vertical bar means \'given that\'.'},
+    {q:"A fair die has E[X] = 3.5 and E[X\u00b2] = 15.167. What is its variance?",opts:["2.917", "3.5", "12.25"],a:0,why:"15.167 \u2212 3.5\u00b2 = 2.917."}
   ],
   code:String.raw`import numpy as np
 
@@ -456,6 +462,7 @@ const DIST={
   prereq:['Probability'],
   next:['Statistics'],
   video:'videos/dist.mp4',
+  extraVideos:[{title:"New section: Bernoulli distribution",src:"videos/dist_ext.mp4"}],
   sim:false,
   simHtml:simHtml_dist,simInit:init_dist,liveHtml:liveHtml_dist,liveInit:liveInit_dist,
   theory:[
@@ -464,6 +471,7 @@ const DIST={
     {h:"The binomial distribution: counting successes",p:"<p>Counts successes in a fixed number <i>n</i> of independent trials, each with success probability <i>p</i>:</p>\n<p>P(X = k) = C(n, k) \u00d7 p<sup>k</sup> \u00d7 (1 \u2212 p)<sup>n \u2212 k</sup></p>\n<p>Worked example: 5 fair coin tosses, probability of exactly 3 heads.</p>\n<ol>\n<li>C(5, 3) = 10 ways to choose which 3 tosses are heads.</li>\n<li>Each specific pattern has probability 0.5<sup>5</sup> = 1/32.</li>\n<li>P(X = 3) = 10 / 32 = 0.3125.</li>\n</ol>"},
     {h:"The Poisson distribution: counting events",p:"<p>Counts events in a fixed time or space when they occur at a steady average rate \u03bb:</p>\n<p>P(X = k) = \u03bb<sup>k</sup> e<sup>\u2212\u03bb</sup> / k!</p>\n<p>Worked example: a website averages \u03bb = 3 visitors per minute. The chance of exactly 2 visitors in a minute is 3\u00b2 \u00d7 e<sup>\u22123</sup> / 2! = 9 \u00d7 0.0498 / 2 = 0.224.</p>"},
     {h:"Uniform and exponential distributions",p:"<ul>\n<li><b>Uniform</b>: every value in a range is equally likely. A fair die gives each face probability 1/6.</li>\n<li><b>Exponential</b>: models the waiting time between events, such as the time until the next customer arrives.</li>\n</ul>"},
+    {h:"Bernoulli distribution",p:"<p>The <b>Bernoulli</b> distribution models one yes/no trial with success probability p. It is the building block of classification: each label is a Bernoulli outcome.</p><div class=\"eq\">P(X = 1) = p,   P(X = 0) = 1 \u2212 p</div><div class=\"eq\">mean = p,   variance = p(1 \u2212 p)</div><p>Example: p = 0.3 gives mean 0.3 and variance 0.3 \u00d7 0.7 = 0.21. A binomial with n trials is the sum of n independent Bernoulli trials.</p>"},
     {h:"Common mistakes",p:"<ul>\n<li>Assuming every data set is normal. Plot a histogram first.</li>\n<li>Mixing up binomial (a fixed number of trials) and Poisson (events over time).</li>\n</ul>"},
     {h:"Real-world uses",p:"<ul><li>Quality control: the number of defective items in a batch follows a binomial pattern.</li>\n<li>Call centres: the number of calls per hour is often modelled as Poisson.</li></ul>"},
     {h:"Where this leads next",p:"<p>Next: Statistics, where these distributions are used to draw conclusions from samples.</p>"}
@@ -471,7 +479,8 @@ const DIST={
   quiz:[
     {q:'For a normal distribution, about what share of values lie within one standard deviation of the mean?',opts:['68%','95%','50%'],a:0,why:'About 68% lie within one standard deviation; about 95% lie within two.'},
     {q:'Which distribution counts events per time period?',opts:['Poisson','Normal','Uniform'],a:0,why:'Poisson models counts of events in a fixed interval.'},
-    {q:'Why plot a histogram first?',opts:['To check whether the shape matches the assumption','To make the data bigger','To remove all outliers automatically'],a:0,why:'A histogram shows the actual shape, so you can judge whether a distribution fits.'}
+    {q:'Why plot a histogram first?',opts:['To check whether the shape matches the assumption','To make the data bigger','To remove all outliers automatically'],a:0,why:'A histogram shows the actual shape, so you can judge whether a distribution fits.'},
+    {q:"For a Bernoulli trial with p = 0.3, what is the variance?",opts:["0.21", "0.3", "0.7"],a:0,why:"p(1 \u2212 p) = 0.3 \u00d7 0.7 = 0.21."}
   ],
   code:String.raw`import numpy as np
 
@@ -490,6 +499,7 @@ const STATS={
   prereq:['Probability','Common distributions'],
   next:['Linear regression'],
   video:'videos/stats.mp4',
+  extraVideos:[{title:"New section: Covariance and the Central Limit Theorem",src:"videos/stats_ext.mp4"}],
   sim:false,
   simHtml:simHtml_stats,simInit:init_stats,liveHtml:liveHtml_stats,liveInit:liveInit_stats,
   theory:[
@@ -498,6 +508,7 @@ const STATS={
     {h:"Summaries: mean, median, and spread",p:"<p>Data: [4, 8, 6, 5, 7].</p>\n<table class=\"cmp\"><tr><th>Measure</th><th>Calculation</th><th>Value</th></tr>\n<tr><td>Mean</td><td>(4 + 8 + 6 + 5 + 7) / 5</td><td>6</td></tr>\n<tr><td>Median</td><td>Middle value after sorting: 4, 5, 6, 7, 8</td><td>6</td></tr>\n<tr><td>Sample variance</td><td>Sum of squared deviations / (n \u2212 1) = (4 + 4 + 0 + 1 + 1) / 4</td><td>2.5</td></tr>\n<tr><td>Sample standard deviation</td><td>square root of 2.5</td><td>1.581</td></tr></table>\n<p>Use the median when there are outliers, because a single large value pulls the mean up.</p>"},
     {h:"Standard error and confidence intervals",p:"<p>The <b>standard error</b> (SE) is the typical error of the sample mean: SE = sd / \u221an. It shrinks as the sample grows.</p>\n<p>A 95% confidence interval is mean \u00b1 1.96 \u00d7 SE. Using the data above:</p>\n<ol>\n<li>SE = 1.581 / \u221a5 = 0.707.</li>\n<li>Interval = 6 \u00b1 1.96 \u00d7 0.707 = 6 \u00b1 1.39.</li>\n<li>95% interval: (4.61, 7.39).</li>\n</ol>\n<p>With only five values, a t-value (wider than 1.96) is more accurate. The steps are the same.</p>"},
     {h:"Hypothesis tests and p-values",p:"<p>A hypothesis test asks whether the data is consistent with \"nothing is happening\" (the <b>null hypothesis</b>).</p>\n<p>The <b>p-value</b> is the probability of seeing data at least this extreme if the null hypothesis were true. A small p-value (often below 0.05) is evidence against the null hypothesis. It is not proof, and it does not say how large or important the effect is.</p>"},
+    {h:"Covariance and the Central Limit Theorem",p:"<p><b>Covariance</b> measures how two variables move together. It is the building block of the covariance matrix used in PCA.</p><div class=\"eq\">cov(x, y) = \u03a3 (x\u1d62 \u2212 x\u0304)(y\u1d62 \u2212 \u0233) / (n \u2212 1)</div><p>Example: x = (1, 2, 3) and y = (2, 4, 7). Means are 2 and 4.33. The products of deviations are 2.33, 0 and 2.67, summing to 5.0. Covariance = 5.0 / 2 = 2.5, which is positive: the two rise together.</p><p><b>Central Limit Theorem.</b> The average of many independent samples is approximately normal, whatever the original shape. For a die, \u03c3 = 1.708. The average of 30 rolls has standard error 1.708 / \u221a30 = 0.312, and its distribution is close to a bell curve.</p>"},
     {h:"Common mistakes",p:"<ul>\n<li>Treating \"statistically significant\" as \"important\". A tiny effect can be significant with a huge sample.</li>\n<li>Reading correlation as cause. Two things can move together without one causing the other.</li>\n<li>Stopping an experiment when the p-value first dips below 0.05, which inflates false positives.</li>\n</ul>"},
     {h:"Real-world uses",p:"<ul><li>A/B tests: comparing two versions of a web page by conversion rate.</li>\n<li>Clinical trials: deciding whether a new medicine works better than a placebo.</li></ul>"},
     {h:"Where this leads next",p:"<p>Next: Linear regression, which uses statistics to measure how well a line fits data.</p>"}
@@ -505,7 +516,8 @@ const STATS={
   quiz:[
     {q:'What does the standard error measure?',opts:['How precise the sample mean is','The largest value in the sample','The number of samples'],a:0,why:'The standard error shrinks as the sample grows, so the mean estimate becomes more precise.'},
     {q:'What is a 95% confidence interval?',opts:['A range that contains 95% of the data','A range that would contain the true value in about 95% of repeated samples','A range where we are 95% sure the data is perfect'],a:1,why:'It describes the method\'s long-run coverage, not a fixed probability.'},
-    {q:'When is the median better than the mean?',opts:['When the data has outliers','When the data is perfectly normal','Never'],a:0,why:'Outliers pull the mean, but the median stays near the middle.'}
+    {q:'When is the median better than the mean?',opts:['When the data has outliers','When the data is perfectly normal','Never'],a:0,why:'Outliers pull the mean, but the median stays near the middle.'},
+    {q:"Covariance is positive. What does that mean?",opts:["The two variables tend to rise together", "The two variables are unrelated", "One variable is always larger"],a:0,why:"A positive covariance means the variables move in the same direction on average."}
   ],
   code:String.raw`import numpy as np
 
@@ -525,6 +537,7 @@ const OPTIM={
   prereq:['Calculus'],
   next:['Linear regression','Logistic regression'],
   video:'videos/optim.mp4',
+  extraVideos:[{title:"New section: Stochastic and mini-batch gradient descent",src:"videos/optim_ext.mp4"}],
   sim:false,
   simHtml:simHtml_optim,simInit:init_optim,liveHtml:liveHtml_optim,liveInit:liveInit_optim,
   theory:[
@@ -533,6 +546,7 @@ const OPTIM={
     {h:"Gradient descent: the update rule",p:"<p>Start somewhere, compute the gradient, and step against it:</p>\n<p>w<sub>new</sub> = w<sub>old</sub> \u2212 learning rate \u00d7 gradient</p>\n<p>For L(w) = (w \u2212 3)\u00b2, the gradient is 2(w \u2212 3). Worked example from w = 0 with learning rate 0.1:</p>\n<ol>\n<li>Gradient = 2(0 \u2212 3) = \u22126. New w = 0 \u2212 0.1 \u00d7 (\u22126) = 0.6.</li>\n<li>Gradient = 2(0.6 \u2212 3) = \u22124.8. New w = 0.6 \u2212 0.1 \u00d7 (\u22124.8) = 1.08.</li>\n<li>After 20 steps, w \u2248 2.97, very close to the minimum at 3.</li>\n</ol>"},
     {h:"The learning rate: the key choice",p:"<table class=\"cmp\"><tr><th>Learning rate</th><th>What happens</th></tr>\n<tr><td>0.1</td><td>Steady convergence to w = 3</td></tr>\n<tr><td>0.01</td><td>Correct but very slow</td></tr>\n<tr><td>1.1</td><td>Divergence. From w = 0: w = 6.6, then \u22121.32, then 8.184, and so on. The steps grow and overshoot.</td></tr></table>"},
     {h:"Local minima and convexity",p:"<p>A <b>convex</b> loss, such as the squared error of linear regression, has one valley, so gradient descent reaches the best answer. Some losses from neural networks have many valleys. Descent can then settle in a local minimum that is not the lowest point.</p>"},
+    {h:"Stochastic and mini-batch gradient descent",p:"<p>Full-batch gradient descent uses every row for each update. With large data this is slow. <b>Stochastic gradient descent (SGD)</b> updates after one row. <b>Mini-batch</b> gradient descent uses a small group, for example 32 rows, which balances speed and stability. Deep learning uses mini-batches almost always.</p><p>Example: 1000 rows with batches of 32. One pass through all the data is called an <b>epoch</b>. It has \u23081000 / 32\u2309 = 32 updates: 31 batches of 32 rows and one batch of 8.</p><p>Trap: noisier updates can help escape flat regions, but they also make the loss curve bounce, so the learning rate often needs to be smaller.</p>"},
     {h:"Common mistakes",p:"<ul>\n<li>Choosing a learning rate that is too large. Watch the loss: if it rises, reduce the rate.</li>\n<li>Forgetting to scale input features. Features on very different scales make descent slow and unstable.</li>\n</ul>"},
     {h:"Real-world uses",p:"<ul><li>Training every neural network, from image recognition to language models.</li>\n<li>Planning: finding the cheapest delivery route or the least costly production mix.</li></ul>"},
     {h:"Where this leads next",p:"<p>Next: Linear regression and Logistic regression, which apply this method to real models.</p>"}
@@ -540,7 +554,8 @@ const OPTIM={
   quiz:[
     {q:'In gradient descent, which way do we step?',opts:['Along the gradient','Against the gradient','Randomly'],a:1,why:'The gradient points uphill, so the step goes the other way to reduce the loss.'},
     {q:'What happens if the learning rate is far too large?',opts:['Training gets faster and always better','The steps can overshoot and the loss can grow','Nothing changes'],a:1,why:'Overshooting is a common failure of too large a learning rate.'},
-    {q:'Why is a convex loss easier to optimise?',opts:['It has one valley, so gradient descent cannot get stuck','It has no gradient','It has more local minima'],a:0,why:'With one valley, every downhill path leads to the best answer.'}
+    {q:'Why is a convex loss easier to optimise?',opts:['It has one valley, so gradient descent cannot get stuck','It has no gradient','It has more local minima'],a:0,why:'With one valley, every downhill path leads to the best answer.'},
+    {q:"With 1000 rows and mini-batches of 32, how many updates are in one epoch?",opts:["32", "1000", "31"],a:0,why:"\u23081000 / 32\u2309 = 32 updates, the last one with 8 rows."}
   ],
   code:String.raw`def loss(w):
     return (w - 3) ** 2
@@ -1562,6 +1577,7 @@ const CVTUNE={
   prereq:["Bias and variance"],
   next:["Data leakage"],
   video:"videos/cv.mp4",
+  extraVideos:[{title:"New section: Time-based splitting",src:"videos/cvtune_ext.mp4"}],
   sim:false,
   simHtml:simHtml_cv,simInit:init_cv,liveHtml:liveHtml_cv,liveInit:liveInit_cv,
   theory:[
@@ -1569,6 +1585,7 @@ const CVTUNE={
     {h:"K-fold cross-validation",p:"<p>Split the data into <i>K</i> equal parts called <b>folds</b>. Each fold takes a turn as the validation set while the other K \u2212 1 folds train the model. The final score is the average.</p><div class=\"eq\">CV score = (score\u2081 + score\u2082 + \u2026 + score_K) / K</div>"},
     {h:"Worked example: five folds",p:"<p>Suppose five folds give these accuracies: 0.82, 0.79, 0.85, 0.80, 0.84.</p><div class=\"eq\">mean = (0.82 + 0.79 + 0.85 + 0.80 + 0.84) / 5 = 4.10 / 5 = 0.82</div><p>The spread is small (standard deviation about 0.026), so the model's performance is stable across splits. A large spread would be a warning sign.</p>"},
     {h:"Tuning: trying settings fairly",p:"<p>To tune, run cross-validation for each candidate setting and pick the one with the best average. The test set is then used once, at the very end, to report the final score.</p><table class=\"cmp\"><tr><th>Setting C</th><th>CV accuracy</th></tr><tr><td>0.01</td><td>0.860</td></tr><tr><td>1</td><td>0.973</td></tr><tr><td>100</td><td>0.980</td></tr></table><p>Setting C = 100 has the highest average, so it is chosen. Scores come from the Iris dataset (150 flowers, 3 species), using the same 5-fold split as the code below.</p>"},
+    {h:"Time-based splitting",p:"<p>Shuffled folds are wrong for data that is ordered in time, such as sales by month. Training on the future and testing on the past makes the score look too good. Instead, train on the earlier period and test on the later one.</p><p>Example: 12 months of data. Train on months 1 to 9 and test on months 10 to 12. For a longer series, use expanding windows: train on months 1 to 6 and test on 7, then train on 1 to 7 and test on 8, and so on.</p>"},
     {h:"Common mistakes",p:"<ul><li><b>Tuning on the test set</b>: the score then describes the test set you tuned on, not new data.</li><li><b>Shuffling time series</b>: for data that is ordered in time, folds must respect time order.</li></ul>"},
     {h:"Real-world uses",p:"<ul><li>Choosing the depth of a decision tree or the number of neighbours for a classifier.</li><li>Comparing two algorithms fairly on the same folds.</li></ul>"},
     {h:"Where this leads next",p:"<p>Next: Data leakage, the error that quietly inflates these scores when information from the validation fold reaches the model.</p>"}
@@ -1576,7 +1593,8 @@ const CVTUNE={
   quiz:[
     {q:"With 5 folds, how many times is the model trained?",opts:["1", "5", "25"],a:1,why:"Each fold is the validation set once, so the model is trained five times."},
     {q:"Why is the test set used only once, at the end?",opts:["It is too small to reuse", "Using it to choose settings makes its score optimistic", "It is required by law"],a:1,why:"Repeated use lets the test set shape the choices, so it no longer tests the model fairly."},
-    {q:"Five fold scores are 0.82, 0.79, 0.85, 0.80, 0.84. What is their mean?",opts:["0.82", "0.85", "0.80"],a:0,why:"The sum is 4.10, and 4.10 / 5 = 0.82."}
+    {q:"Five fold scores are 0.82, 0.79, 0.85, 0.80, 0.84. What is their mean?",opts:["0.82", "0.85", "0.80"],a:0,why:"The sum is 4.10, and 4.10 / 5 = 0.82."},
+    {q:"With 12 months of sales, which split respects time?",opts:["Train on months 1 to 9, test on months 10 to 12", "Shuffle all months, then split", "Train on months 4 to 12, test on months 1 to 3"],a:0,why:"The model must never see the future when it is trained."}
   ],
   code:"from sklearn.datasets import load_iris\nfrom sklearn.model_selection import cross_val_score, KFold, GridSearchCV\nfrom sklearn.linear_model import LogisticRegression\n\nX, y = load_iris(return_X_y=True)\nscores = cross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(5, shuffle=True, random_state=0))\nprint(\"fold scores:\", scores.round(3))\nprint(\"mean:\", round(scores.mean(), 3))\n\nsearch = GridSearchCV(LogisticRegression(max_iter=1000), {\"C\": [0.01, 1, 100]}, cv=5).fit(X, y)\nprint(\"best setting C:\", search.best_params_[\"C\"], \" CV score:\", round(search.best_score_, 3))\n",
   output:"fold scores: [1.    0.833 1.    1.    0.933]\nmean: 0.953\nbest setting C: 100  CV score: 0.98"
@@ -1587,6 +1605,7 @@ const METRICS={
   prereq:["ML workflow"],
   next:["Linear regression", "Logistic regression"],
   video:"videos/metrics.mp4",
+  extraVideos:[{title:"New section: ROC curve, AUC, and regression metrics",src:"videos/metrics_ext.mp4"}],
   sim:false,
   simHtml:simHtml_metrics,simInit:init_metrics,liveHtml:liveHtml_metrics,liveInit:liveInit_metrics,
   theory:[
@@ -1595,6 +1614,7 @@ const METRICS={
     {h:"The four key metrics",p:"<table class=\"cmp\"><tr><th>Metric</th><th>Formula</th><th>Question it answers</th></tr><tr><td>Accuracy</td><td>(TP + TN) / total</td><td>How often is the model right?</td></tr><tr><td>Precision</td><td>TP / (TP + FP)</td><td>Of the items flagged, how many were correct?</td></tr><tr><td>Recall</td><td>TP / (TP + FN)</td><td>Of the real positives, how many were found?</td></tr><tr><td>F1 score</td><td>2 \u00d7 precision \u00d7 recall / (precision + recall)</td><td>One balanced number</td></tr></table>"},
     {h:"Worked example: 100 emails",p:"<p>20 emails are spam. The filter catches 15 of them, misses 5, and wrongly flags 4 good emails. So TP = 15, FN = 5, FP = 4, TN = 76.</p><div class=\"eq\">accuracy = (15 + 76) / 100 = 0.91</div><div class=\"eq\">precision = 15 / (15 + 4) = 15 / 19 = 0.789</div><div class=\"eq\">recall = 15 / (15 + 5) = 15 / 20 = 0.75</div><div class=\"eq\">F1 = 2 \u00d7 0.789 \u00d7 0.75 / (0.789 + 0.75) = 0.769</div><p>Accuracy looks strong, but one spam email in four gets through. That is why recall matters.</p>"},
     {h:"Choosing a metric",p:"<ul><li>Missing a disease (false negative) is costly: favour <b>recall</b>.</li><li>Wrongly blocking a customer's email (false positive) is costly: favour <b>precision</b>.</li><li>Classes are very unbalanced: avoid accuracy alone and look at F1 or the confusion matrix.</li></ul>"},
+    {h:"ROC curve, AUC, and regression metrics",p:"<p>The <b>ROC curve</b> plots the true positive rate against the false positive rate as the threshold changes. <b>AUC</b> is the area under that curve: 1.0 is perfect, and 0.5 is no better than random guessing.</p><p><b>Regression metrics</b> compare numbers, not classes. Example: true values (3, 5, 7, 9) and predictions (2.5, 5.5, 6.5, 10). Errors are 0.5, \u22120.5, 0.5, \u22121.</p><table class=\"cmp\"><tr><th>Metric</th><th>Formula</th><th>Value here</th></tr><tr><td>MAE (mean absolute error)</td><td>average of |error|</td><td>0.625</td></tr><tr><td>RMSE (root mean squared error)</td><td>\u221a(average of error\u00b2)</td><td>0.661</td></tr><tr><td>R\u00b2 (variance explained)</td><td>1 \u2212 SS_res / SS_tot</td><td>0.913</td></tr></table><p>R\u00b2 = 1 \u2212 1.75 / 20 = 0.913. RMSE punishes large errors more than MAE does.</p>"},
     {h:"Common mistakes",p:"<ul><li><b>Reporting accuracy on imbalanced data</b> without a baseline.</li><li><b>Comparing metrics on different test sets</b>: scores are only comparable on the same data.</li></ul>"},
     {h:"Real-world uses",p:"<ul><li>Fraud detection: recall is checked so that few frauds are missed.</li><li>Search results: precision is checked so that the top results are relevant.</li></ul>"},
     {h:"Where this leads next",p:"<p>Next: Feature engineering, how the inputs are prepared so that metrics improve for the right reasons.</p>"}
@@ -1602,7 +1622,8 @@ const METRICS={
   quiz:[
     {q:"A model flags 10 items and 8 are correct. What is its precision?",opts:["0.8", "0.5", "0.2"],a:0,why:"Precision = correct flags / all flags = 8 / 10 = 0.8."},
     {q:"A cancer test must not miss patients. Which metric matters most?",opts:["Recall", "Precision", "Accuracy"],a:0,why:"Recall measures how many real cases are found, so missed cases (false negatives) reduce it."},
-    {q:"Using the example above, what is the number of false negatives?",opts:["4", "5", "15"],a:1,why:"The filter misses 5 of the 20 spam emails, so FN = 5."}
+    {q:"Using the example above, what is the number of false negatives?",opts:["4", "5", "15"],a:1,why:"The filter misses 5 of the 20 spam emails, so FN = 5."},
+    {q:"For errors (0.5, \u22120.5, 0.5, \u22121), what is the MAE?",opts:["0.625", "0.5", "0.661"],a:0,why:"(0.5 + 0.5 + 0.5 + 1) / 4 = 0.625."}
   ],
   code:"from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score\n\nactual    = [1] * 20 + [0] * 80          # 1 = spam\npredicted = [1] * 15 + [0] * 5 + [1] * 4 + [0] * 76\ntn, fp, fn, tp = confusion_matrix(actual, predicted).ravel()\nprint(\"TP, FP, FN, TN:\", tp, fp, fn, tn)\nprint(\"accuracy:\", accuracy_score(actual, predicted))\nprint(\"precision:\", round(precision_score(actual, predicted), 3))\nprint(\"recall:\", recall_score(actual, predicted))\nprint(\"F1:\", round(f1_score(actual, predicted), 3))\n",
   output:"TP, FP, FN, TN: 15 4 5 76\naccuracy: 0.91\nprecision: 0.789\nrecall: 0.75\nF1: 0.769"
@@ -1658,6 +1679,226 @@ const LEAK={
   output:"leaky accuracy: 0.88\nhonest accuracy: 0.57"
 };
 
+// ===================== Release 1.9: new topic simulations and real-time views =====================
+function eigSym(a,b,c){const tr=(a+c)/2,disc=Math.sqrt(((a-c)/2)**2+b*b);const l=[tr+disc,tr-disc];
+  const vec=lam=>{if(Math.abs(b)<1e-9)return Math.abs(lam-a)<1e-9?[1,0]:[0,1];const v=[b,lam-a];const n=Math.hypot(v[0],v[1]);return[v[0]/n,v[1]/n];};
+  return{l,v:[vec(l[0]),vec(l[1])]};}
+function simHtml_eigen(){return `
+<p>Set a symmetric matrix A = [[a, b], [b, c]]. The circle of all unit vectors is turned into an ellipse by A. The green and yellow lines are the eigenvector directions: A only stretches them.</p>
+<label>a = <span id="egAv">2.0</span> <input id="egA" type="range" min="-2" max="3" step="0.1" value="2" style="width:30%"></label>
+<label>b = <span id="egBv">1.0</span> <input id="egB" type="range" min="-2" max="3" step="0.1" value="1" style="width:30%"></label>
+<label>c = <span id="egCv">2.0</span> <input id="egC" type="range" min="-2" max="3" step="0.1" value="2" style="width:30%"></label>
+<canvas id="egc" width="360" height="360" style="background:#020617;border-radius:10px;max-width:100%;margin-top:6px"></canvas>
+<pre id="egOut" class="gout"></pre>`;}
+function init_eigen(){const C=document.getElementById('egc');
+  const draw=()=>{const a=+document.getElementById('egA').value,b=+document.getElementById('egB').value,c=+document.getElementById('egC').value;
+    ['egAv','egBv','egCv'].forEach((id,i)=>document.getElementById(id).textContent=[a,b,c][i].toFixed(1));
+    const E=eigSym(a,b,c);const g=C.getContext('2d'),W=C.width,H=C.height,S=70,cx=W/2,cy=H/2;
+    const P=(x,y)=>[cx+S*x,cy-S*y];
+    g.fillStyle='#020617';g.fillRect(0,0,W,H);g.strokeStyle='#1e293b';g.beginPath();g.moveTo(0,cy);g.lineTo(W,cy);g.moveTo(cx,0);g.lineTo(cx,H);g.stroke();
+    g.beginPath();g.strokeStyle='#475569';g.lineWidth=2;for(let t=0;t<=Math.PI*2+0.01;t+=0.05){const p=P(Math.cos(t),Math.sin(t));t?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);}g.stroke();
+    g.beginPath();g.strokeStyle='#f472b6';g.lineWidth=3;for(let t=0;t<=Math.PI*2+0.01;t+=0.05){const x=a*Math.cos(t)+b*Math.sin(t),y=b*Math.cos(t)+c*Math.sin(t);const p=P(x,y);t?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);}g.stroke();
+    [[E.v[0],E.l[0],'#4ade80'],[E.v[1],E.l[1],'#fbbf24']].forEach(([v,l,col])=>{const L=Math.max(Math.abs(l),0.3)*1.0;
+      g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();const p1=P(v[0]*1.6,v[1]*1.6),p2=P(-v[0]*1.6,-v[1]*1.6);g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.stroke();});
+    const chk=E.l.map((lam,i)=>{const v=E.v[i];const Av=[a*v[0]+b*v[1],b*v[0]+c*v[1]];return Math.hypot(Av[0]-lam*v[0],Av[1]-lam*v[1]);});
+    document.getElementById('egOut').textContent='eigenvalues: λ₁ = '+E.l[0].toFixed(3)+', λ₂ = '+E.l[1].toFixed(3)+'\n'+
+      'eigenvector for λ₁: ('+E.v[0][0].toFixed(3)+', '+E.v[0][1].toFixed(3)+')    eigenvector for λ₂: ('+E.v[1][0].toFixed(3)+', '+E.v[1][1].toFixed(3)+')\n'+
+      'check |A v − λ v| = '+Math.max(chk[0],chk[1]).toExponential(1)+' (should be about 0)';};
+  ['egA','egB','egC'].forEach(id=>document.getElementById(id).oninput=draw);draw();}
+function liveHtml_eigen(){return LVCANVAS('lv_eg',420,320)+'<p>A = [[2, 1], [1, 2]] is blended smoothly from the identity to A. The circle becomes an ellipse, but the eigenvector arrows never change direction: only their length changes.</p>';}
+function liveInit_eigen(){const A=[[2,1],[1,2]];liveRun('lv_eg',(g,c,t)=>{const tt=0.5-0.5*Math.cos(2*Math.PI*t/6);
+  const M=[[1+tt*(A[0][0]-1),tt*A[0][1]],[tt*A[1][0],1+tt*(A[1][1]-1)]];
+  const S=60,cx=c.width/2,cy=c.height/2;const P=(x,y)=>[cx+S*x,cy-S*y];
+  lvBg(g,c);g.beginPath();g.strokeStyle='#f472b6';g.lineWidth=3;
+  for(let k=0;k<=Math.PI*2+0.01;k+=0.05){const x=Math.cos(k),y=Math.sin(k);const q=P(M[0][0]*x+M[0][1]*y,M[1][0]*x+M[1][1]*y);k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);}g.stroke();
+  [[[1,1],'#4ade80'],[[1,-1],'#fbbf24']].forEach(([v,col])=>{const n=Math.hypot(v[0],v[1]);const u=[v[0]/n,v[1]/n];const w=[M[0][0]*u[0]+M[0][1]*u[1],M[1][0]*u[0]+M[1][1]*u[1]];
+    g.strokeStyle=col;g.lineWidth=3;g.beginPath();const p1=P(-w[0]*1.5,-w[1]*1.5),p2=P(w[0]*1.5,w[1]*1.5);g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.stroke();});
+  lvText(g,'blend t = '+tt.toFixed(2)+'   eigenvalues now: '+(1+tt).toFixed(2)+' and '+(1-tt).toFixed(2),14,24,'#fbbf24');});}
+
+function H2(p){return p<=0||p>=1?0:-(p*Math.log2(p)+(1-p)*Math.log2(1-p));}
+function simHtml_info(){return `
+<p>Move p to change the predicted probability of class 1. The curve is the entropy of a coin with that p (uncertainty in bits). Move q to set the true label probability and see the cross-entropy and KL divergence (in nats).</p>
+<label>predicted p = <span id="ifPv">0.50</span> <input id="ifP" type="range" min="0.01" max="0.99" step="0.01" value="0.5" style="width:55%"></label><br>
+<label>true probability q = <span id="ifQv">1.00</span> <input id="ifQ" type="range" min="0" max="1" step="0.01" value="1" style="width:55%"></label>
+<canvas id="ifc" width="520" height="200" style="background:#020617;border-radius:10px;max-width:100%;margin-top:6px"></canvas>
+<pre id="ifOut" class="gout"></pre>`;}
+function init_info(){const C=document.getElementById('ifc');
+  const draw=()=>{const p=+document.getElementById('ifP').value,q=+document.getElementById('ifQ').value;
+    document.getElementById('ifPv').textContent=p.toFixed(2);document.getElementById('ifQv').textContent=q.toFixed(2);
+    const g=C.getContext('2d'),W=C.width,H=C.height;g.fillStyle='#020617';g.fillRect(0,0,W,H);
+    const X=x=>20+x*(W-40),Y=h=>H-20-h*(H-40);
+    g.beginPath();g.strokeStyle='#38bdf8';g.lineWidth=3;for(let x=0.005;x<1;x+=0.005){const q2=[X(x),Y(H2(x))];x<0.006?g.moveTo(q2[0],q2[1]):g.lineTo(q2[0],q2[1]);}g.stroke();
+    g.beginPath();g.fillStyle='#fbbf24';g.arc(X(p),Y(H2(p)),7,0,Math.PI*2);g.fill();
+    const CE=-(q*Math.log(p)+(1-q)*Math.log(1-p));const Hq=-(q>0?q*Math.log(q):0)-(q<1?(1-q)*Math.log(1-q):0);const KL=CE-Hq;
+    document.getElementById('ifOut').textContent='entropy of p = '+H2(p).toFixed(3)+' bits\n'+
+      'cross-entropy loss = −[q ln p + (1−q) ln(1−p)] = '+CE.toFixed(3)+' nats\n'+
+      'entropy of q = '+Hq.toFixed(3)+' nats,   KL(q ‖ p) = cross-entropy − entropy(q) = '+KL.toFixed(3)+' nats';};
+  ['ifP','ifQ'].forEach(id=>document.getElementById(id).oninput=draw);draw();}
+function liveHtml_info(){return LVCANVAS('lv_if',520,200)+'<p>The predicted probability for the true class moves up and down by itself. The loss −ln(p) falls as the prediction gets more confident in the right answer, and rises sharply when it is confidently wrong.</p>';}
+function liveInit_info(){liveRun('lv_if',(g,c,t)=>{lvBg(g,c);const W=c.width,H=c.height;const X=p=>20+p*(W-40),Y=l=>H-20-Math.min(l,4)/4*(H-40);
+  g.beginPath();g.strokeStyle='#38bdf8';g.lineWidth=3;for(let p=0.02;p<=1;p+=0.01){const q=[X(p),Y(-Math.log(p))];p<0.021?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1]);}g.stroke();
+  const p=0.05+0.9*(0.5-0.5*Math.cos(2*Math.PI*t/8));const q=[X(p),Y(-Math.log(p))];
+  g.beginPath();g.fillStyle='#f472b6';g.arc(q[0],q[1],7,0,Math.PI*2);g.fill();
+  lvText(g,'predicted p = '+p.toFixed(2)+'   loss = −ln p = '+(-Math.log(p)).toFixed(3),14,24,'#fbbf24');});}
+
+function simHtml_imbal(){return `
+<p>1000 transactions. Move the fraud rate to see what happens. The always-"not fraud" model is shown, and the class weights that balance the training loss.</p>
+<label>fraud rate = <span id="imRv">5</span>% <input id="imR" type="range" min="1" max="20" step="1" value="5" style="width:60%"></label>
+<canvas id="imc" width="520" height="200" style="background:#020617;border-radius:10px;max-width:100%;margin-top:6px"></canvas>
+<pre id="imOut" class="gout"></pre>`;}
+function init_imbal(){const C=document.getElementById('imc');
+  const draw=()=>{const r=+document.getElementById('imR').value;document.getElementById('imRv').textContent=r;
+    const n=1000,np=Math.round(n*r/100),nn=n-np;const acc=nn/n;const wp=n/(2*np),wn=n/(2*nn);
+    const g=C.getContext('2d'),W=C.width,H=C.height;g.fillStyle='#020617';g.fillRect(0,0,W,H);
+    const mx=nn;const bar=(x,h,col,lab)=>{g.fillStyle=col;g.fillRect(x,H-30-h,140,h);g.fillStyle='#e2e8f0';g.font='14px sans-serif';g.fillText(lab,x,H-8);};
+    bar(80,(H-60)*nn/mx,'#38bdf8','not fraud: '+nn);bar(300,(H-60)*np/mx,'#f472b6','fraud: '+np);
+    document.getElementById('imOut').textContent='always "not fraud": accuracy = '+(acc*100).toFixed(1)+'%, recall for fraud = 0%\n'+
+      'balanced class weights: fraud = '+wp.toFixed(2)+', not fraud = '+wn.toFixed(2)+'  (each class now contributes equally)';};
+  document.getElementById('imR').oninput=draw;draw();}
+function liveHtml_imbal(){return LVCANVAS('lv_im',520,180)+'<p>Oversampling copies fraud rows until both classes have the same count. Remember: do this only on the training rows, after splitting.</p>';}
+function liveInit_imbal(){const nn=190,np=10;const pts=[];const r=s2rng(9);for(let i=0;i<np;i++)pts.push([r(),r()]);
+  liveRun('lv_im',(g,c,t)=>{lvBg(g,c);const cyc=(t%8)/8;const copies=Math.round(cyc*(nn-np));const total=np+copies;
+    for(let i=0;i<nn;i++){g.fillStyle='#38bdf8';g.fillRect(20+(i%19)*24,30+Math.floor(i/19)*18,14,10);}
+    for(let k=0;k<total;k++){const q=pts[k%np];g.fillStyle='#f472b6';g.fillRect(20+(k%19)*24,130+Math.floor(k/19)*14,14,10);}
+    lvText(g,'fraud rows (pink, after oversampling): '+total+'   not fraud (blue): '+nn,14,172,'#fbbf24');});}
+
+function s2curve(d,n){const r=s2rng(21);const X=[],Y=[],VX=[],VY=[];
+  for(let i=0;i<200;i++){const x=r();X.push(x);Y.push(Math.sin(2*Math.PI*x)+0.2*s2g(r));}
+  for(let i=0;i<200;i++){const x=r();VX.push(x);VY.push(Math.sin(2*Math.PI*x)+0.2*s2g(r));}
+  return{X,Y,VX,VY};}
+const S2POOL=s2curve();
+function s2lc(d,n){const xs=S2POOL.X.slice(0,n),ys=S2POOL.Y.slice(0,n);const co=s2fit(xs,ys,d);
+  const tr=s2mse(co,xs,ys),va=s2mse(co,S2POOL.VX,S2POOL.VY);const mean=ys.reduce((s,v)=>s+v,0)/n;
+  const base=S2POOL.VY.reduce((s,v)=>s+(v-mean)**2,0)/S2POOL.VY.length;return{tr,va,base};}
+function simHtml_baseline(){return `
+<p>Learning curves from real polynomial fits on noisy sine data. Choose the model complexity (degree) and watch how training and validation error change as training size grows. The grey line is the baseline: always predicting the average.</p>
+<label>degree = <span id="bsDv">9</span> <input id="bsD" type="range" min="1" max="9" step="1" value="9" style="width:55%"></label>
+<label>training rows = <span id="bsNv">50</span> <input id="bsN" type="range" min="10" max="200" step="10" value="50" style="width:40%"></label>
+<canvas id="bsc" width="520" height="260" style="background:#020617;border-radius:10px;max-width:100%;margin-top:6px"></canvas>
+<pre id="bsOut" class="gout"></pre>`;}
+function init_baseline(){const C=document.getElementById('bsc');
+  const draw=()=>{const d=+document.getElementById('bsD').value,n=+document.getElementById('bsN').value;
+    document.getElementById('bsDv').textContent=d;document.getElementById('bsNv').textContent=n;
+    const g=C.getContext('2d'),W=C.width,H=C.height;g.fillStyle='#020617';g.fillRect(0,0,W,H);
+    const pts=[];for(let k=10;k<=200;k+=10)pts.push([k,s2lc(d,k)]);
+    const mx=Math.min(1,Math.max(...pts.map(p=>Math.max(p[1].va,p[1].base))));
+    const X=k=>30+(k-10)/190*(W-50),Y=v=>H-25-Math.min(v,mx)/mx*(H-45);
+    const line=(key,col,dash)=>{g.strokeStyle=col;g.lineWidth=3;g.setLineDash(dash?[6,5]:[]);g.beginPath();pts.forEach((p,i)=>{const q=[X(p[0]),Y(p[1][key])];i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();g.setLineDash([]);};
+    line('tr','#38bdf8',false);line('va','#f472b6',false);line('base','#94a3b8',true);
+    const cur=s2lc(d,n);g.beginPath();g.fillStyle='#fbbf24';g.arc(X(n),Y(cur.va),6,0,Math.PI*2);g.fill();
+    const gap=cur.va-cur.tr;
+    document.getElementById('bsOut').textContent='at '+n+' rows: training error '+cur.tr.toFixed(3)+', validation error '+cur.va.toFixed(3)+', baseline error '+cur.base.toFixed(3)+'\n'+
+      (cur.va>=cur.base?'The model is no better than the baseline here.':gap>0.05?'Large gap: high variance. More data or regularisation helps.':'Small gap: good fit. Errors are close together.');};
+  ['bsD','bsN'].forEach(id=>document.getElementById(id).oninput=draw);draw();}
+function liveHtml_baseline(){return LVCANVAS('lv_bs',520,220)+'<p>Training size grows by itself. Watch the validation error (pink) fall toward the training error (blue) as the model sees more data.</p>';}
+function liveInit_baseline(){liveRun('lv_bs',(g,c,t)=>{lvBg(g,c);const n=10+Math.floor((t%8)/8*19)*10;const d=9;
+  const W=c.width,H=c.height;const pts=[];for(let k=10;k<=n;k+=10)pts.push([k,s2lc(d,k)]);
+  const mx=1;const X=k=>30+(k-10)/190*(W-50),Y=v=>H-25-Math.min(v,mx)/mx*(H-45);
+  [['tr','#38bdf8'],['va','#f472b6']].forEach(([key,col])=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();pts.forEach((p,i)=>{const q=[X(p[0]),Y(p[1][key])];i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();});
+  const last=pts[pts.length-1][1];lvText(g,'rows '+n+'   training error '+last.tr.toFixed(3)+'   validation error '+last.va.toFixed(3),14,22,'#fbbf24');});}
+
+const EIGEN={
+  id:"eigen",name:"Eigenvalues and eigenvectors",stage:1,status:'ready',
+  prereq:["Matrices in detail"],
+  next:["Entropy and cross-entropy"],
+  video:"videos/eigen.mp4",
+  sim:false,
+  simHtml:simHtml_eigen,simInit:init_eigen,liveHtml:liveHtml_eigen,liveInit:liveInit_eigen,
+  theory:[
+    {h:"What it is and why it matters",p:"<p>Most vectors change direction when a matrix multiplies them. A few special vectors keep their direction and are only stretched or shrunk. Those are <b>eigenvectors</b>, and the stretch factor is the <b>eigenvalue</b>. They reveal the main directions a matrix acts on, and they power PCA, a standard tool for compressing data.</p>"},
+    {h:"Notation",p:"<p>For a square matrix A, a non-zero vector v is an eigenvector with eigenvalue \u03bb when:</p><div class=\"eq\">A v = \u03bb v</div><p>In words: applying A to v gives the same vector as scaling v by \u03bb.</p>"},
+    {h:"Worked example: a 2 \u00d7 2 matrix",p:"<p>Take A = <span class=\"bmat\"><table class=\"bmt\"><tr><td>2</td><td>1</td></tr><tr><td>1</td><td>2</td></tr></table></span>.</p><p><b>Test 1.</b> Try v = (1, 1):</p><div class=\"eq\">A (1, 1) = (2 + 1, 1 + 2) = (3, 3) = 3 \u00d7 (1, 1)</div><p>So (1, 1) is an eigenvector with \u03bb = 3.</p><p><b>Test 2.</b> Try v = (1, \u22121):</p><div class=\"eq\">A (1, \u22121) = (2 \u2212 1, 1 \u2212 2) = (1, \u22121) = 1 \u00d7 (1, \u22121)</div><p>So (1, \u22121) is an eigenvector with \u03bb = 1.</p><p><b>Check with the characteristic equation.</b> The eigenvalues solve det(A \u2212 \u03bbI) = 0:</p><div class=\"eq\">(2 \u2212 \u03bb)\u00b2 \u2212 1 = 0  \u2192  \u03bb = 1 or \u03bb = 3</div>"},
+    {h:"Types of matrices",p:"<table class=\"cmp\"><tr><th>Matrix type</th><th>Eigenvalues</th><th>Eigenvectors</th></tr><tr><td>Symmetric (A = A\u1d40)</td><td>Always real</td><td>Perpendicular to each other</td></tr><tr><td>Rotation by 90\u00b0</td><td>Complex (no real direction is kept)</td><td>None are real</td></tr><tr><td>Diagonal</td><td>The diagonal entries</td><td>The axes</td></tr></table>"},
+    {h:"Worked example: PCA in one line",p:"<p>The covariance matrix of a dataset has eigenvalues 3 and 1. The eigenvector for 3 is the direction with the most spread. The share of variance it keeps is:</p><div class=\"eq\">3 / (3 + 1) = 0.75</div><p>So one direction keeps 75% of the information, and PCA can drop the other direction with a small loss.</p>"},
+    {h:"Common mistakes",p:"<ul><li><b>Eigenvectors are not unique in length</b>: (2, 2) and (1, 1) are the same direction. Only the direction matters.</li><li><b>Only square matrices</b> have eigenvalues in this sense.</li><li><b>Eigenvalues can be negative</b>: a negative \u03bb flips the vector's direction.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>PCA: reducing hundreds of features to a few main directions.</li><li>Google's original PageRank: the dominant eigenvector of the web link matrix ranks pages.</li><li>Engineering: the natural vibration modes of a bridge are eigenvectors.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: Entropy and cross-entropy, the measures of uncertainty behind classification losses.</p>"}
+  ],
+  quiz:[
+    {q:"For A = [[2, 1], [1, 2]], which is an eigenvalue?",opts:["3", "2", "0"],a:0,why:"A(1, 1) = (3, 3) = 3 \u00d7 (1, 1), so 3 is an eigenvalue."},
+    {q:"A symmetric matrix always has what kind of eigenvalues?",opts:["Real", "Complex", "Zero"],a:0,why:"Symmetric matrices have real eigenvalues, and their eigenvectors are perpendicular."},
+    {q:"Eigenvalues 3 and 1 are the spreads of two directions. What share does the first keep?",opts:["25%", "75%", "100%"],a:1,why:"3 / (3 + 1) = 0.75."}
+  ],
+  code:"import numpy as np\nA = np.array([[2, 1], [1, 2]])\nvalues, vectors = np.linalg.eig(A)\nprint(\"eigenvalues:\", values.round(3))\nprint(\"first eigenvector:\", vectors[:, 0].round(3))\nprint(\"check A v = \u03bb v:\", np.allclose(A @ vectors[:, 0], values[0] * vectors[:, 0]))\n",
+  output:"eigenvalues: [3.+0.j 1.+0.j]\nfirst eigenvector: [0.707+0.j 0.707+0.j]\ncheck A v = \u03bb v: True"
+};
+
+const INFO={
+  id:"info",name:"Entropy and cross-entropy",stage:1,status:'ready',
+  prereq:["Probability", "Eigenvalues and eigenvectors"],
+  next:["Logistic regression"],
+  video:"videos/info.mp4",
+  sim:false,
+  simHtml:simHtml_info,simInit:init_info,liveHtml:liveHtml_info,liveInit:liveInit_info,
+  theory:[
+    {h:"What it is and why it matters",p:"<p><b>Information theory</b> measures uncertainty. A fair coin is very uncertain. A coin that always lands heads is not uncertain at all. <b>Entropy</b> measures this uncertainty. <b>Cross-entropy</b> measures how badly a predicted distribution matches the true one, and it is the standard loss for classification.</p>"},
+    {h:"Notation and the logarithm",p:"<p>For a distribution p over outcomes, with probabilities p\u2081, p\u2082, \u2026:</p><div class=\"eq\">H(p) = \u2212 \u03a3 p\u1d62 log p\u1d62</div><p>The entropy uses base 2 when measured in bits. Machine learning losses usually use the natural log (base e), measured in nats. The numbers below use the natural log unless stated.</p>"},
+    {h:"Worked example: entropy of a coin",p:"<table class=\"cmp\"><tr><th>Coin</th><th>Entropy (bits)</th><th>Meaning</th></tr><tr><td>Fair: p = 0.5</td><td>1.000</td><td>Maximum uncertainty for two outcomes</td></tr><tr><td>Biased: p = 0.9</td><td>0.469</td><td>Mostly predictable</td></tr><tr><td>Certain: p = 1.0</td><td>0</td><td>No uncertainty</td></tr></table><p>For the biased coin: H = \u2212(0.9 log\u2082 0.9 + 0.1 log\u2082 0.1) = 0.469 bits.</p>"},
+    {h:"Cross-entropy: the classification loss",p:"<p>If the true label is 1 and the model predicts probability p for class 1, the cross-entropy loss is:</p><div class=\"eq\">loss = \u2212 ln(p)</div><table class=\"cmp\"><tr><th>Predicted probability for the true class</th><th>Loss</th></tr><tr><td>0.8 (good)</td><td>0.223</td></tr><tr><td>0.5 (unsure)</td><td>0.693</td></tr><tr><td>0.2 (wrong)</td><td>1.609</td></tr></table><p>The loss grows quickly as the model becomes confidently wrong. That is what pushes training to correct it.</p>"},
+    {h:"KL divergence: the gap between two distributions",p:"<p>The <b>Kullback\u2013Leibler divergence</b> is the extra cost of using a predicted distribution p when the truth is q:</p><div class=\"eq\">KL(q \u2016 p) = \u03a3 q\u1d62 ln(q\u1d62 / p\u1d62) = cross-entropy(q, p) \u2212 entropy(q)</div><p>Example: q = (0.5, 0.5) and p = (0.9, 0.1). KL = 0.5 ln(0.5/0.9) + 0.5 ln(0.5/0.1) = 0.511.</p>"},
+    {h:"Common mistakes",p:"<ul><li><b>KL divergence is not symmetric</b>: KL(q\u2016p) = 0.511 but KL(p\u2016q) = 0.368 for the same two distributions.</li><li><b>Zero probabilities</b>: ln(0) is undefined, so a model must never give the true class probability exactly zero.</li><li><b>Mixing bits and nats</b>: pick one unit and keep it.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>Logistic regression and neural networks are trained by minimising cross-entropy.</li><li>Decision trees choose splits that reduce entropy (information gain).</li><li>Language models are scored with cross-entropy, often reported as perplexity.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: Logistic regression, which uses the cross-entropy loss to learn a classifier.</p>"}
+  ],
+  quiz:[
+    {q:"Which coin has the highest entropy?",opts:["Fair (p = 0.5)", "Biased (p = 0.9)", "Certain (p = 1.0)"],a:0,why:"A fair coin is the most uncertain, so its entropy is the largest, 1 bit."},
+    {q:"The true label is 1 and the model predicts 0.2 for it. What is the cross-entropy loss?",opts:["0.223", "1.609", "0.2"],a:1,why:"Loss = \u2212ln(0.2) = 1.609."},
+    {q:"Why is KL divergence not a true distance?",opts:["It is always zero", "It is not symmetric", "It cannot be computed"],a:1,why:"KL(q\u2016p) and KL(p\u2016q) differ, so swapping the two changes the answer."}
+  ],
+  code:"import numpy as np\ndef entropy_bits(p):\n    p = np.array(p)\n    return -np.sum(p * np.log2(p))\nprint(\"fair coin entropy:\", round(entropy_bits([0.5, 0.5]), 3), \"bits\")\nprint(\"biased coin entropy:\", round(entropy_bits([0.9, 0.1]), 3), \"bits\")\n\ndef loss(p_true_class):\n    return -np.log(p_true_class)          # cross-entropy for a true label of 1\nfor p in [0.8, 0.5, 0.2]:\n    print(f\"predicted {p}: loss {loss(p):.3f}\")\n",
+  output:"fair coin entropy: 1.0 bits\nbiased coin entropy: 0.469 bits\npredicted 0.8: loss 0.223\npredicted 0.5: loss 0.693\npredicted 0.2: loss 1.609"
+};
+
+const IMBAL={
+  id:"imbal",name:"Class imbalance",stage:2,status:'ready',
+  prereq:["Evaluation metrics", "Feature engineering"],
+  next:["Data leakage"],
+  video:"videos/imbal.mp4",
+  sim:false,
+  simHtml:simHtml_imbal,simInit:init_imbal,liveHtml:liveHtml_imbal,liveInit:liveInit_imbal,
+  theory:[
+    {h:"What it is and why it matters",p:"<p>In many real problems one class is rare: fraud, disease, machine failure. A model trained on such data can learn to ignore the rare class and still look accurate. <b>Class imbalance</b> needs special handling in how we train and how we measure.</p>"},
+    {h:"Worked example: 1000 transactions",p:"<p>1000 transactions, 50 of them fraud (5%). A model that always says \"not fraud\":</p><div class=\"eq\">accuracy = 950 / 1000 = 95%</div><p>But it catches 0 of the 50 frauds, so its recall is 0 / 50 = 0. Accuracy alone rewards doing nothing.</p>"},
+    {h:"Three ways to handle it",p:"<table class=\"cmp\"><tr><th>Method</th><th>What it does</th><th>Watch out for</th></tr><tr><td>Class weights</td><td>Errors on the rare class cost more during training</td><td>Needs a suitable weight; simple to apply</td></tr><tr><td>Oversampling</td><td>Copies rare-class rows until classes are balanced</td><td>Copies must stay in the training set only</td></tr><tr><td>Undersampling</td><td>Drops common-class rows</td><td>Throws away real information</td></tr></table><p>Balanced weighting for 1000 rows with 2 classes: weight = n / (2 \u00d7 count). Fraud: 1000 / (2 \u00d7 50) = 10. Legitimate: 1000 / (2 \u00d7 950) = 0.526.</p>"},
+    {h:"Measure the right way",p:"<ul><li>Use recall, precision, F1 or PR-AUC for the rare class, not accuracy.</li><li>Check the confusion matrix every time.</li><li>Compare against the always-majority baseline (accuracy 95% here).</li></ul>"},
+    {h:"Common mistakes",p:"<ul><li><b>Oversampling before splitting</b>: copies of the same row land in both training and test sets. This is leakage, the same error as in Data leakage.</li><li><b>Tuning the threshold on the test set</b>: choose thresholds with cross-validation.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>Credit card fraud detection, where fraud is well under 1% of transactions.</li><li>Screening for rare diseases.</li><li>Finding defective items on a production line.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: Data leakage, which lists the mistakes that quietly inflate scores, including the one above.</p>"}
+  ],
+  quiz:[
+    {q:"A model always predicts the majority class with 95% of rows. What is its recall for the rare class?",opts:["95%", "0%", "50%"],a:1,why:"It never predicts the rare class, so it finds none of them."},
+    {q:"With 1000 rows and 50 positives, what weight does the positive class get under balanced weighting?",opts:["10", "0.526", "20"],a:0,why:"1000 / (2 \u00d7 50) = 10."},
+    {q:"When should you oversample the rare class?",opts:["Before splitting the data", "Only on the training rows, after splitting", "On the test rows"],a:1,why:"Copies of the same row in both sets would leak information into the test score."}
+  ],
+  code:"from sklearn.datasets import make_classification\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.metrics import recall_score, accuracy_score\n\nX, y = make_classification(n_samples=2000, weights=[0.95, 0.05], random_state=0)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)\nprint(\"fraud rate in test:\", round(y_te.mean(), 3))\n\nalways = DummyClassifier(strategy=\"most_frequent\").fit(X_tr, y_tr)\nprint(\"always 'not fraud': accuracy\", round(accuracy_score(y_te, always.predict(X_te)), 3), \"recall\", recall_score(y_te, always.predict(X_te)))\nplain = LogisticRegression(max_iter=1000).fit(X_tr, y_tr)\nprint(\"plain model: accuracy\", round(accuracy_score(y_te, plain.predict(X_te)), 3), \"recall\", round(recall_score(y_te, plain.predict(X_te)), 3))\nweighted = LogisticRegression(max_iter=1000, class_weight=\"balanced\").fit(X_tr, y_tr)\nprint(\"class_weight='balanced': accuracy\", round(accuracy_score(y_te, weighted.predict(X_te)), 3), \"recall\", round(recall_score(y_te, weighted.predict(X_te)), 3))\n",
+  output:"fraud rate in test: 0.055\nalways 'not fraud': accuracy 0.945 recall 0.0\nplain model: accuracy 0.993 recall 0.879\nclass_weight='balanced': accuracy 0.977 recall 0.939"
+};
+
+const BASELINE={
+  id:"baseline",name:"Baselines and learning curves",stage:2,status:'ready',
+  prereq:["Bias and variance", "Cross-validation and tuning"],
+  next:["Data leakage"],
+  video:"videos/baseline.mp4",
+  sim:false,
+  simHtml:simHtml_baseline,simInit:init_baseline,liveHtml:liveHtml_baseline,liveInit:liveInit_baseline,
+  theory:[
+    {h:"What it is and why it matters",p:"<p>A score means little on its own. Is 91% good? It depends on what a trivial model achieves. A <b>baseline</b> is the simplest sensible predictor, and a <b>learning curve</b> shows whether more data or a better model would help most.</p>"},
+    {h:"Baselines",p:"<table class=\"cmp\"><tr><th>Task</th><th>Simple baseline</th></tr><tr><td>Classification</td><td>Always predict the most common class</td></tr><tr><td>Regression</td><td>Always predict the average value</td></tr><tr><td>Time series</td><td>Predict that tomorrow equals today</td></tr></table><p>If your model barely beats the baseline, the problem is in the data or the question, not the algorithm.</p>"},
+    {h:"Learning curves",p:"<p>Train the model on more and more data, and record the training and validation scores at each size. The gap between the two lines shows the problem:</p><table class=\"cmp\"><tr><th>Pattern</th><th>Meaning</th><th>Best next step</th></tr><tr><td>Both scores low and close</td><td>High bias</td><td>A more flexible model</td></tr><tr><td>Large gap, validation still rising</td><td>High variance</td><td>More data, or regularisation</td></tr><tr><td>Both scores high, flat, close</td><td>Good fit, data is enough</td><td>Stop collecting data</td></tr></table>"},
+    {h:"Worked example: handwritten digits",p:"<p>A logistic regression model on 10 digit classes. The always-most-common baseline scores 0.102 (about one in ten). Learning curve with 5-fold validation:</p><table class=\"cmp\"><tr><th>Training size</th><th>Training accuracy</th><th>Validation accuracy</th></tr><tr><td>71</td><td>1.000</td><td>0.794</td></tr><tr><td>287</td><td>1.000</td><td>0.853</td></tr><tr><td>718</td><td>1.000</td><td>0.913</td></tr><tr><td>1437</td><td>1.000</td><td>0.914</td></tr></table><p>The model beats the baseline by a wide margin. The gap of about 0.09 stays, and the validation score levels off near 0.91, so more data of this kind gives little extra benefit.</p>"},
+    {h:"Common mistakes",p:"<ul><li><b>No baseline</b>: a 90% score may be no better than always guessing the majority.</li><li><b>Judging the curve from one point</b>: always check several training sizes.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>Deciding whether to spend money on labelling more data.</li><li>Showing stakeholders that a new model beats the existing process, not just a naive guess.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: Data leakage, the final check before trusting any score.</p>"}
+  ],
+  quiz:[
+    {q:"A 10-class problem where the baseline gets 0.102 accuracy and your model gets 0.913. What does this show?",opts:["The model beats the baseline by a wide margin", "The model is no better than guessing", "The baseline is correct"],a:0,why:"0.913 is far above the 0.102 baseline."},
+    {q:"Training accuracy is 1.0 and validation accuracy is 0.85. Which problem is likely?",opts:["High variance (large gap)", "High bias", "Data leakage"],a:0,why:"A large gap between training and validation points to high variance."},
+    {q:"What is a common baseline for regression?",opts:["Always predict the average value", "Always predict zero", "Use the test set"],a:0,why:"The average is the simplest sensible regression prediction."}
+  ],
+  code:"import numpy as np\nfrom sklearn.datasets import load_digits\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import learning_curve\nfrom sklearn.dummy import DummyClassifier\n\nX, y = load_digits(return_X_y=True)\ndummy = DummyClassifier(strategy=\"most_frequent\").fit(X, y)\nprint(\"baseline accuracy (always the most common digit):\", round(dummy.score(X, y), 3))\nsizes, tr, va = learning_curve(LogisticRegression(max_iter=2000), X, y, train_sizes=[0.05, 0.2, 0.5, 1.0], cv=5, random_state=0)\nfor n, a, b in zip(sizes, tr.mean(1), va.mean(1)):\n    print(f\"train size {n:4d}: train accuracy {a:.3f}, validation accuracy {b:.3f}\")\n",
+  output:"baseline accuracy (always the most common digit): 0.102\ntrain size   71: train accuracy 1.000, validation accuracy 0.794\ntrain size  287: train accuracy 1.000, validation accuracy 0.853\ntrain size  718: train accuracy 1.000, validation accuracy 0.913\ntrain size 1437: train accuracy 1.000, validation accuracy 0.914"
+};
+
 function planned(id,name,stage,prereq,next){return{id,name,stage,status:'planned',prereq,next};}
 const STAGES=[
   {id:0,name:'Foundations',topics:[
@@ -1669,11 +1910,13 @@ const STAGES=[
   {id:1,name:'Mathematics for ML',topics:[
     LINALG,
     MATRIX,
+    EIGEN,
     CALC,
     PROB,
     DIST,
     STATS,
-    OPTIM
+    OPTIM,
+    INFO
   ]},
   {id:2,name:'Core ML concepts',topics:[
     MLINTRO,
@@ -1682,6 +1925,8 @@ const STAGES=[
     CVTUNE,
     METRICS,
     FEATENG,
+    IMBAL,
+    BASELINE,
     LEAK,
   ]},
   {id:3,name:'Supervised learning',topics:[
@@ -1845,7 +2090,7 @@ function connections(t){
 const SCOL=['#22d3ee','#a78bfa','#f472b6','#fb923c'];
 function renderNav(activeId){
   document.getElementById('nav').innerHTML=
-    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.8</span></div>'+
+    '<div class="brand">ML Learning Studio <span style="font-size:11px;color:#94a3b8;font-weight:400">v1.9</span></div>'+
     `<button style="--c:#c084fc" class="${activeId==='home'?'active':''}" onclick="location.hash='home'">🏠 Start here: AI and ML basics</button>`+
     STAGES.map(s=>`<h3 style="--c:${SCOL[s.id]}">Stage ${s.id}: ${s.name}</h3>`+
       s.topics.map(t=>`<button style="--c:${SCOL[t.stage]}" class="${t.id===activeId?'active':''}${t.status==='ready'?'':' soon'}" onclick="location.hash='${t.id}'">${t.name}${t.status==='ready'?'':' (planned)'}</button>`).join('')
@@ -1976,7 +2221,7 @@ function render(){
     ${t.liveHtml?`<h2>Real-time view</h2><div class="card">${typeof t.liveHtml==='function'?t.liveHtml():t.liveHtml}</div>`:''}
 
     <h2>Video lesson</h2>
-    <div class="card"><video id="lessonvid" controls preload="metadata" width="100%" src="${t.video}"></video><p id="vidmsg" style="display:none;color:#fbbf24;margin:10px 0 0">The video file could not be found. Keep the folder layout from the download: index.html and the videos folder must sit side by side. On Windows, double-click start-studio.bat to open the studio through a local server, then pick the topic again.</p></div>
+    <div class="card"><video id="lessonvid" controls preload="metadata" width="100%" src="${t.video}"></video><p id="vidmsg" style="display:none;color:#fbbf24;margin:10px 0 0">The video file could not be found. Keep the folder layout from the download: index.html and the videos folder must sit side by side. On Windows, double-click start-studio.bat to open the studio through a local server, then pick the topic again.</p></div>${(t.extraVideos||[]).map(v=>`<h2>${v.title}</h2><div class="card"><video controls preload="metadata" width="100%" src="${v.src}"></video></div>`).join('')}
 
     <h2>Check your understanding</h2>
     <div class="card" id="quiz"></div>
