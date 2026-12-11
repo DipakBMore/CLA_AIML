@@ -51,15 +51,16 @@ The scripts were written in a Linux sandbox, so the default paths are placeholde
 
 ## Course status
 
-Version 1.7
+Version 1.8
 
 - Stage 0 (Foundations): computer literacy and Git, Python, NumPy/pandas/Matplotlib, data cleaning. Complete, with videos.
 - Interactive simulation for every ready topic (Git, Python, pandas, cleaning, vectors, calculus, probability, distributions, statistics, gradient descent).
 - Stage 1 (Mathematics): linear algebra, calculus, probability, common distributions, statistics, optimisation basics. Complete, with videos.
 - Linear regression: complete, with simulation, quiz, code and lecture video.
-- Stages 2–3 topics: introductions are in place; full modules are planned.
+- Stage 2 (Core ML concepts): what machine learning is, the ML workflow, bias and variance, cross-validation and tuning, evaluation metrics, feature engineering, data leakage. Complete, with videos, simulations and real-time views.
+- Stage 3 (Supervised learning): linear regression is complete; the other topics are planned.
 
-Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1), 1.3 (Matrices in detail with an operations simulation; worked examples with solutions in every math video), 1.4 (matrix simulation for any size from 1×1 to 4×4, with 14 operations: add, subtract, scalar, entrywise product, transpose, multiply, Kronecker product, determinant with steps, inverse, trace, power, solve, rank and properties). 1.7: the matrix picture ("What A does to space") works for any number of rows and columns and follows the sizes you choose in the matrix simulation. 1.6: a real-time view for every ready topic (animated, updates by itself), and a live morph of the matrix picture from the identity to A. 1.5: every ready topic has a PDF-style explanation (definition, notation, types, step-by-step numeric examples, traps, real-world uses, what comes next, with matrices and vectors in bracket form) and an interactive simulation.
+Version history: 1.0 (Stage 0 and linear regression), 1.1 (studio icon, GitHub Pages workflow), 1.2 (Stage 1), 1.3 (Matrices in detail with an operations simulation; worked examples with solutions in every math video), 1.4 (matrix simulation for any size from 1×1 to 4×4, with 14 operations: add, subtract, scalar, entrywise product, transpose, multiply, Kronecker product, determinant with steps, inverse, trace, power, solve, rank and properties). 1.8: Stage 2 (seven topics, each with a narrated video, a simulation, a real-time view, a quiz and a runnable Python example). 1.7: the matrix picture ("What A does to space") works for any number of rows and columns and follows the sizes you choose in the matrix simulation. 1.6: a real-time view for every ready topic (animated, updates by itself), and a live morph of the matrix picture from the identity to A. 1.5: every ready topic has a PDF-style explanation (definition, notation, types, step-by-step numeric examples, traps, real-world uses, what comes next, with matrices and vectors in bracket form) and an interactive simulation.
 
 ## Content standard for math videos
 

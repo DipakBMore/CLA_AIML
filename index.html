@@ -1266,6 +1266,398 @@ function liveInit_optim(){liveRun('lv_op',(g,c,t,st)=>{const W=c.width,H=c.heigh
   const w=st.w;g.beginPath();g.fillStyle='#4ade80';g.arc(X(w),Y((w-3)**2)-6,7,0,Math.PI*2);g.fill();
   lvText(g,'step '+(st.path.length-1)+'   w = '+w.toFixed(3)+'   loss = '+((w-3)**2).toFixed(3),16,24,'#fbbf24');});}
 
+// ===================== Stage 2 simulations and real-time views =====================
+function s2rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function s2g(r){let u=0;while(u===0)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());}
+function s2fit(xs,ys,d){const m=d+1;const M=Array.from({length:m},()=>Array(m+1).fill(0));
+  for(let i=0;i<xs.length;i++){const p=[];let v=1;for(let k=0;k<2*d+1;k++){p.push(v);v*=xs[i];}
+    for(let r=0;r<m;r++){for(let c=0;c<m;c++)M[r][c]+=p[r+c];M[r][m]+=p[r]*ys[i];}}
+  for(let c=0;c<m;c++){let piv=c;for(let r=c+1;r<m;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;[M[c],M[piv]]=[M[piv],M[c]];
+    for(let r=0;r<m;r++){if(r===c)continue;const f=M[r][c]/M[c][c];for(let k=c;k<=m;k++)M[r][k]-=f*M[c][k];}}
+  return M.map((row,i)=>row[m]/row[i]);}
+function s2eval(co,x){let s=0,p=1;for(const c of co){s+=c*p;p*=x;}return s;}
+function s2mse(co,xs,ys){let s=0;xs.forEach((x,i)=>{s+=(s2eval(co,x)-ys[i])**2;});return s/xs.length;}
+function s2data(){const r=s2rng(7);const tr=[],ty=[],te=[],ye=[];
+  for(let i=0;i<30;i++){const x=r();tr.push(x);ty.push(Math.sin(2*Math.PI*x)+0.2*s2g(r));}
+  for(let i=0;i<200;i++){const x=r();te.push(x);ye.push(Math.sin(2*Math.PI*x)+0.2*s2g(r));}
+  return{tr,ty,te,ye};}
+function s2points(){const r=s2rng(3);const P=[];
+  for(let i=0;i<40;i++){const k=i<20?0:1;const cx=k?0.7:0.3,cy=k?0.65:0.35;
+    P.push({x:Math.min(0.97,Math.max(0.03,cx+0.12*s2g(r))),y:Math.min(0.97,Math.max(0.03,cy+0.12*s2g(r))),k});}
+  return P;}
+function s2map(c,x,y){return[20+x*(c.width-40),c.height-20-y*(c.height-40)];}
+
+// ---- What machine learning is ----
+function simHtml_mlintro(){return `
+<p>Two ways to learn from the same 40 points. <b>Supervised</b>: the colours (labels) are known, so the model learns a boundary. <b>Unsupervised</b>: the labels are hidden, so the model finds groups itself.</p>
+<div class="mxbtns"><button id="mlSup">Supervised (labels shown)</button><button id="mlUns" class="alt">Unsupervised (labels hidden)</button><button id="mlStep" class="alt">k-means: one step</button></div>
+<label>boundary x + y = <span id="mlCv">1.00</span> <input id="mlC" type="range" min="0.4" max="1.6" step="0.02" value="1" style="width:55%"></label>
+<canvas id="mlc" width="520" height="320" style="background:#020617;border-radius:10px;max-width:100%;margin-top:6px"></canvas>
+<pre id="mlOut" class="gout"></pre>`;}
+function init_mlintro(){const P=s2points();let mode='sup',cen=[[0.2,0.2],[0.8,0.8]],asg=null;
+  const C=document.getElementById('mlc');
+  const draw=()=>{const c=C,g=c.getContext('2d');g.fillStyle='#020617';g.fillRect(0,0,c.width,c.height);
+    const cv=+document.getElementById('mlC').value;document.getElementById('mlCv').textContent=cv.toFixed(2);
+    if(mode==='sup'){g.strokeStyle='#f472b6';g.lineWidth=2;g.beginPath();const a=s2map(c,-0.3,cv+0.3),b=s2map(c,cv+0.3,-0.3);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+      let ok=0;P.forEach(p=>{const pred=p.x+p.y>cv?1:0;if(pred===p.k)ok++;});
+      P.forEach(p=>{const q=s2map(c,p.x,p.y);g.beginPath();g.arc(q[0],q[1],6,0,Math.PI*2);g.fillStyle=p.k?'#38bdf8':'#4ade80';g.fill();});
+      document.getElementById('mlOut').textContent='labels known. Rule: predict class 1 when x + y > '+cv.toFixed(2)+'\naccuracy on these 40 points: '+ok+' / 40 = '+(ok/40).toFixed(2);}
+    else{P.forEach((p,i)=>{const q=s2map(c,p.x,p.y);g.beginPath();g.arc(q[0],q[1],6,0,Math.PI*2);g.fillStyle=asg?(asg[i]?'#38bdf8':'#4ade80'):'#94a3b8';g.fill();});
+      cen.forEach(z=>{const q=s2map(c,z[0],z[1]);g.beginPath();g.arc(q[0],q[1],11,0,Math.PI*2);g.strokeStyle='#fbbf24';g.lineWidth=3;g.stroke();});
+      document.getElementById('mlOut').textContent='labels hidden. Press k-means: one step to group the points into 2 clusters.\ncentroids: '+cen.map(z=>'('+z[0].toFixed(2)+', '+z[1].toFixed(2)+')').join('  ');}
+  };
+  document.getElementById('mlSup').onclick=()=>{mode='sup';draw();};
+  document.getElementById('mlUns').onclick=()=>{mode='uns';draw();};
+  document.getElementById('mlStep').onclick=()=>{mode='uns';
+    asg=P.map(p=>((p.x-cen[0][0])**2+(p.y-cen[0][1])**2)<=((p.x-cen[1][0])**2+(p.y-cen[1][1])**2)?1:0);
+    cen=[0,1].map(k=>{const pts=P.filter((p,i)=>asg[i]===k);return pts.length?[pts.reduce((s,p)=>s+p.x,0)/pts.length,pts.reduce((s,p)=>s+p.y,0)/pts.length]:cen[k];});
+    draw();};
+  document.getElementById('mlC').oninput=draw;draw();}
+function liveHtml_mlintro(){return LVCANVAS('lv_ml',640,260)+'<p>k-means in real time: each step assigns every point to its nearest centre, then moves each centre to the average of its points. The centres settle into two groups.</p>';}
+function liveInit_mlintro(){const P=s2points();liveRun('lv_ml',(g,c,t,st)=>{
+  if(!st.cen){st.cen=[[0.2,0.2],[0.8,0.8]];st.asg=null;st.k=0;st.next=0;}
+  if(t>=st.next){st.next=t+1.2;st.k++;
+    st.asg=P.map(p=>((p.x-st.cen[0][0])**2+(p.y-st.cen[0][1])**2)<=((p.x-st.cen[1][0])**2+(p.y-st.cen[1][1])**2)?1:0);
+    st.cen=[0,1].map(k=>{const pts=P.filter((p,i)=>st.asg[i]===k);return pts.length?[pts.reduce((s,p)=>s+p.x,0)/pts.length,pts.reduce((s,p)=>s+p.y,0)/pts.length]:st.cen[k];});
+    if(st.k>8){st.k=0;st.cen=[[0.2,0.2],[0.8,0.8]];st.asg=null;}}
+  lvBg(g,c);P.forEach((p,i)=>{const q=s2map(c,p.x,p.y);g.beginPath();g.arc(q[0],q[1],6,0,Math.PI*2);g.fillStyle=st.asg?(st.asg[i]?'#38bdf8':'#4ade80'):'#94a3b8';g.fill();});
+  st.cen.forEach(z=>{const q=s2map(c,z[0],z[1]);g.beginPath();g.arc(q[0],q[1],11,0,Math.PI*2);g.strokeStyle='#fbbf24';g.lineWidth=3;g.stroke();});
+  lvText(g,'step '+st.k,16,24,'#fbbf24');});}
+
+// ---- ML workflow ----
+const S2_STEPS=[
+ ['1. Define the problem','Which customers will leave in the next 3 months? Success = a list that helps the retention team act.','Pitfall: a question nobody can act on.'],
+ ['2. Prepare data','Collect 1000 customer records, fix missing values, explore patterns.','Pitfall: cleaning before splitting can leak information (see Data leakage).'],
+ ['3. Split','80% training (800 rows), 20% test (200 rows). The test rows are locked away.','Pitfall: looking at the test rows during development.'],
+ ['4. Train','Fit the model on the 800 training rows.','Check: training error goes down.'],
+ ['5. Evaluate','Score once on the 200 test rows.','Pitfall: changing the model many times until the test score looks good.'],
+ ['6. Deploy','Put the model in the retention tool, with a fallback if it fails.','Check: it works on live, new data.'],
+ ['7. Monitor','Track monthly accuracy. Retrain if customer behaviour changes.','Pitfall: assuming a model stays right forever.']];
+function simHtml_workflow(){return `
+<p>Step through the workflow for a customer-churn question. Each step shows what happens and the most common mistake at that step.</p>
+<div class="mxbtns"><button id="wfPrev" class="alt">◀ Back</button><button id="wfNext">Next ▶</button><button id="wfReset" class="alt">Restart</button></div>
+<div class="gbox" id="wfBox" style="min-height:120px;font-size:15px"></div>
+<pre id="wfOut" class="gout"></pre>`;}
+function init_workflow(){let i=0;
+  const show=()=>{const s=S2_STEPS[i];document.getElementById('wfBox').innerHTML='<b>'+s[0]+'</b><p>'+s[1]+'</p><p style="color:#fbbf24">'+s[2]+'</p>';
+    const rows=i>=2?'training 800 rows, test 200 rows':'1000 rows (all data)';
+    document.getElementById('wfOut').textContent='Step '+(i+1)+' of 7   data: '+rows;};
+  document.getElementById('wfNext').onclick=()=>{if(i<6)i++;show();};
+  document.getElementById('wfPrev').onclick=()=>{if(i>0)i--;show();};
+  document.getElementById('wfReset').onclick=()=>{i=0;show();};show();}
+function liveHtml_workflow(){return LVCANVAS('lv_wf',640,170)+'<p>A customer record moves through the seven steps. Each box lights up as the record reaches it, and the loop back from monitoring shows retraining.</p>';}
+function liveInit_workflow(){const names=['Define','Data','Split','Train','Evaluate','Deploy','Monitor'];liveRun('lv_wf',(g,c,t)=>{lvBg(g,c);
+  const w=(c.width-40)/7,stage=Math.floor((t%8)/(8/7)),f=((t%8)/(8/7))-Math.floor((t%8)/(8/7));
+  names.forEach((n,k)=>{const x=20+k*w;g.fillStyle=k===stage?'rgba(74,222,128,.35)':'#0f172a';g.fillRect(x+4,50,w-8,50);g.strokeStyle='#334155';g.strokeRect(x+4,50,w-8,50);lvText(g,n,x+10,80,'#e2e8f0');});
+  const px=20+stage*w+w/2;g.fillStyle='#fbbf24';g.beginPath();g.arc(px,125,8,0,Math.PI*2);g.fill();
+  lvText(g,'record is at step '+(stage+1)+' of 7',16,26,'#fbbf24');});}
+
+// ---- Bias and variance ----
+function simHtml_biasvar(){return `
+<p>Choose the polynomial degree. Low degree is too simple (high bias). High degree can chase the noise (high variance). This simulation uses its own random data, so its numbers differ slightly from the lesson table.</p>
+<label>degree = <span id="bvDv">3</span> <input id="bvD" type="range" min="1" max="10" step="1" value="3" style="width:60%"></label>
+<canvas id="bvc" width="520" height="300" style="background:#020617;border-radius:10px;max-width:100%;margin-top:6px"></canvas>
+<pre id="bvOut" class="gout"></pre>`;}
+function init_biasvar(){const D=s2data();const C=document.getElementById('bvc');
+  const draw=()=>{const d=+document.getElementById('bvD').value;document.getElementById('bvDv').textContent=d;
+    const co=s2fit(D.tr,D.ty,d);const g=C.getContext('2d'),W=C.width,H=C.height;g.fillStyle='#020617';g.fillRect(0,0,W,H);
+    const X=x=>20+x*(W-40),Y=y=>H-20-(y+1.5)/3*(H-40);
+    D.tr.forEach((x,i)=>{g.beginPath();g.arc(X(x),Y(D.ty[i]),5,0,Math.PI*2);g.fillStyle='#38bdf8';g.fill();});
+    g.beginPath();g.strokeStyle='#f472b6';g.lineWidth=3;for(let x=0;x<=1.001;x+=0.01){const q=[X(x),Y(s2eval(co,x))];x<=0?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1]);}g.stroke();
+    const tr=s2mse(co,D.tr,D.ty),te=s2mse(co,D.te,D.ye);
+    const verdict=d<=2?'High bias: too simple, both errors are high.':d>=8?'High variance: training error is tiny, test error is larger.':'Balance zone: the errors are close together.';
+    document.getElementById('bvOut').textContent='train MSE = '+tr.toFixed(3)+'   test MSE = '+te.toFixed(3)+'\n'+verdict;};
+  document.getElementById('bvD').oninput=draw;draw();}
+function liveHtml_biasvar(){return LVCANVAS('lv_bv',640,260)+'<p>The degree rises by itself from 1 to 10. Blue shows training error, pink shows test error. Watch the two curves split apart.</p>';}
+function liveInit_biasvar(){const D=s2data();const tr=[],te=[];for(let d=1;d<=10;d++){const co=s2fit(D.tr,D.ty,d);tr.push(s2mse(co,D.tr,D.ty));te.push(s2mse(co,D.te,D.ye));}
+  liveRun('lv_bv',(g,c,t)=>{lvBg(g,c);const W=c.width,H=c.height,mx=Math.max(...te.map(v=>Math.min(v,1)),0.5);
+    const X=d=>40+(d-1)/9*(W-60),Y=v=>H-30-Math.min(v,1)/mx*(H-60);
+    g.strokeStyle='#334155';g.strokeRect(40,20,W-60,H-50);
+    const cur=1+(t%10);const k=Math.floor(cur);
+    [[tr,'#38bdf8'],[te,'#f472b6']].forEach(([arr,col])=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();for(let d=1;d<=k;d++){const q=[X(d),Y(arr[d-1])];d===1?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1]);}g.stroke();});
+    lvText(g,'degree '+k+'   train MSE '+tr[k-1].toFixed(3)+'   test MSE '+te[k-1].toFixed(3),16,24,'#fbbf24');});}
+
+// ---- Cross-validation ----
+function simHtml_cv(){return `
+<p>The data is split into K folds. Blue folds train the model, the pink fold tests it. Press <b>Next fold</b> to move the test fold along, and change K to see how the fold sizes change.</p>
+<label>K = <span id="cvKv">5</span> <input id="cvK" type="range" min="2" max="10" step="1" value="5" style="width:55%"></label>
+<div class="mxbtns"><button id="cvNext">Next fold</button></div>
+<canvas id="cvc" width="520" height="160" style="background:#020617;border-radius:10px;max-width:100%"></canvas>
+<pre id="cvOut" class="gout"></pre>`;}
+function init_cv(){let f=0;const C=document.getElementById('cvc');
+  const draw=()=>{const K=+document.getElementById('cvK').value;document.getElementById('cvKv').textContent=K;if(f>=K)f=0;
+    const g=C.getContext('2d'),W=C.width,H=C.height;g.fillStyle='#020617';g.fillRect(0,0,W,H);
+    const w=(W-40)/K;for(let k=0;k<K;k++){g.fillStyle=k===f?'#f472b6':'#38bdf8';g.fillRect(20+k*w+3,40,w-6,H-80);g.fillStyle='#0f172a';g.fillText('',0,0);
+      g.fillStyle='#e2e8f0';g.font='13px sans-serif';g.fillText('fold '+(k+1),20+k*w+w/2-20,H-20);}
+    const n=100,val=Math.round(n/K),tr=n-val;
+    document.getElementById('cvOut').textContent='K = '+K+'. Test fold '+(f+1)+' of '+K+': '+val+' rows.\nTraining rows: '+tr+'.  The model is trained '+K+' times in total; the scores are averaged.';};
+  document.getElementById('cvK').oninput=draw;document.getElementById('cvNext').onclick=()=>{f++;const K=+document.getElementById('cvK').value;if(f>=K)f=0;draw();};draw();}
+function liveHtml_cv(){return LVCANVAS('lv_cv',640,120)+'<p>Every fold takes its turn as the test fold, once per cycle. Each cycle trains a new model and produces one score.</p>';}
+function liveInit_cv(){liveRun('lv_cv',(g,c,t)=>{lvBg(g,c);const K=5,W=c.width,w=(W-40)/K,f=Math.floor(t/0.9)%K;
+  for(let k=0;k<K;k++){g.fillStyle=k===f?'#f472b6':'#38bdf8';g.fillRect(20+k*w+3,30,w-6,c.height-60);lvText(g,'fold '+(k+1),20+k*w+w/2-20,c.height-14);}
+  lvText(g,'K = 5: test fold is '+(f+1),16,22,'#fbbf24');});}
+
+// ---- Evaluation metrics ----
+function s2scores(){const r=s2rng(11);const pos=[],neg=[];
+  for(let i=0;i<20;i++)pos.push({s:0.35+0.65*r(),y:1});
+  for(let i=0;i<80;i++)neg.push({s:0.75*r(),y:0});
+  return pos.concat(neg);}
+function simHtml_metrics(){return `
+<p>100 emails, each with a spam score. Move the threshold: emails at or above it are flagged as spam. The confusion matrix and metrics update live.</p>
+<label>threshold = <span id="mtTv">0.50</span> <input id="mtT" type="range" min="0" max="1" step="0.01" value="0.5" style="width:60%"></label>
+<canvas id="mtc" width="520" height="120" style="background:#020617;border-radius:10px;max-width:100%;margin-top:6px"></canvas>
+<pre id="mtOut" class="gout"></pre>`;}
+function init_metrics(){const D=s2scores();const C=document.getElementById('mtc');
+  const draw=()=>{const t=+document.getElementById('mtT').value;document.getElementById('mtTv').textContent=t.toFixed(2);
+    let TP=0,FP=0,FN=0,TN=0;D.forEach(d=>{const p=d.s>=t?1:0;if(p&&d.y)TP++;else if(p&&!d.y)FP++;else if(!p&&d.y)FN++;else TN++;});
+    const acc=(TP+TN)/100,pr=TP+FP?TP/(TP+FP):NaN,rc=TP+FN?TP/(TP+FN):NaN,f1=(pr+rc)?2*pr*rc/(pr+rc):NaN;
+    const g=C.getContext('2d'),W=C.width,H=C.height;g.fillStyle='#020617';g.fillRect(0,0,W,H);
+    D.forEach((d,i)=>{g.beginPath();g.arc(20+d.s*(W-40),d.y?35:85,4,0,Math.PI*2);g.fillStyle=d.s>=t?(d.y?'#4ade80':'#f472b6'):'#475569';g.fill();});
+    g.strokeStyle='#fbbf24';g.beginPath();g.moveTo(20+t*(W-40),10);g.lineTo(20+t*(W-40),H-10);g.stroke();
+    g.fillStyle='#94a3b8';g.font='12px sans-serif';g.fillText('top row: spam (y=1)   bottom row: not spam (y=0)',16,H-8);
+    document.getElementById('mtOut').textContent='TP = '+TP+'  FP = '+FP+'  FN = '+FN+'  TN = '+TN+'\naccuracy = '+acc.toFixed(2)+'   precision = '+(isNaN(pr)?'n/a':pr.toFixed(2))+'   recall = '+(isNaN(rc)?'n/a':rc.toFixed(2))+'   F1 = '+(isNaN(f1)?'n/a':f1.toFixed(2));};
+  document.getElementById('mtT').oninput=draw;draw();}
+function liveHtml_metrics(){return LVCANVAS('lv_mt',640,260)+'<p>The threshold sweeps from 0 to 1 by itself. The dot traces the precision–recall curve: lowering the threshold finds more spam (recall rises) but flags more good mail (precision falls).</p>';}
+function liveInit_metrics(){const D=s2scores();const curve=[];
+  for(let t=0;t<=1.0001;t+=0.02){let TP=0,FP=0,FN=0;D.forEach(d=>{const p=d.s>=t;if(p&&d.y)TP++;else if(p&&!d.y)FP++;else if(!p&&d.y)FN++;});
+    curve.push({r:TP+FN?TP/(TP+FN):0,p:TP+FP?TP/(TP+FP):1,t});}
+  liveRun('lv_mt',(g,c,t)=>{lvBg(g,c);const W=c.width,H=c.height;const X=r=>50+r*(W-80),Y=p=>H-35-p*(H-60);
+    g.strokeStyle='#334155';g.strokeRect(50,20,W-80,H-55);
+    g.beginPath();g.strokeStyle='#38bdf8';g.lineWidth=3;curve.forEach((q,i)=>{i?g.lineTo(X(q.r),Y(q.p)):g.moveTo(X(q.r),Y(q.p));});g.stroke();
+    const idx=Math.floor((t%8)/8*curve.length);const q=curve[idx];
+    g.beginPath();g.fillStyle='#fbbf24';g.arc(X(q.r),Y(q.p),8,0,Math.PI*2);g.fill();
+    lvText(g,'threshold '+q.t.toFixed(2)+'   recall '+q.r.toFixed(2)+'   precision '+q.p.toFixed(2),16,24,'#fbbf24');
+    lvText(g,'recall →',W-110,H-10,'#94a3b8');lvText(g,'precision ↑',8,28,'#94a3b8');});}
+
+// ---- Feature engineering ----
+function simHtml_feateng(){return `
+<p>A column of incomes, with one very large value. Choose a transform and watch the values change. Standardisation keeps the shape and centres the values; the log transform compresses the large value.</p>
+<div class="mxbtns"><button id="feRaw">Raw</button><button id="feZ" class="alt">Standardise (z-score)</button><button id="feLog" class="alt">Log10</button></div>
+<canvas id="fec" width="520" height="220" style="background:#020617;border-radius:10px;max-width:100%"></canvas>
+<pre id="feOut" class="gout"></pre>`;}
+const S2_RAW=[10,20,30,40,200];
+function s2z(v){const m=v.reduce((s,x)=>s+x,0)/v.length;const sd=Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/v.length);return v.map(x=>(x-m)/sd);}
+function init_feateng(){let mode='raw';const C=document.getElementById('fec');
+  const draw=()=>{const vals=mode==='raw'?S2_RAW:mode==='z'?s2z(S2_RAW):S2_RAW.map(x=>Math.log10(x));
+    const g=C.getContext('2d'),W=C.width,H=C.height;g.fillStyle='#020617';g.fillRect(0,0,W,H);
+    const lo=Math.min(...vals),hi=Math.max(...vals),bw=(W-40)/vals.length;
+    vals.forEach((v,i)=>{const h=(H-60)*(v-Math.min(0,lo))/(hi-Math.min(0,lo));const y0=H-30-(H-60)*(0-Math.min(0,lo))/(hi-Math.min(0,lo));
+      g.fillStyle='#38bdf8';g.fillRect(20+i*bw+8,y0-h,bw-16,h);g.fillStyle='#e2e8f0';g.font='12px sans-serif';g.fillText(v.toFixed(2),20+i*bw+8,H-10);});
+    document.getElementById('feOut').textContent=(mode==='raw'?'raw':mode==='z'?'z-score':'log10')+' values: '+vals.map(v=>v.toFixed(3)).join(', ')+
+      (mode==='z'?'\nmean = 0, standard deviation = 1. The outlier 200 is still far away but no longer dominates the scale.':mode==='log'?'\nThe 200 is now close to the others on the log scale.':'\nThe 200 dominates the scale.');};
+  document.getElementById('feRaw').onclick=()=>{mode='raw';draw();};
+  document.getElementById('feZ').onclick=()=>{mode='z';draw();};
+  document.getElementById('feLog').onclick=()=>{mode='log';draw();};draw();}
+function liveHtml_feateng(){return LVCANVAS('lv_fe',640,200)+'<p>The values move smoothly from raw to standardised and back, the way a scaler changes every column at once.</p>';}
+function liveInit_feateng(){const Z=s2z(S2_RAW);liveRun('lv_fe',(g,c,t)=>{lvBg(g,c);const a=0.5-0.5*Math.cos(2*Math.PI*t/6);
+  const vals=S2_RAW.map((x,i)=>(1-a)*x+a*Z[i]);const W=c.width,H=c.height,bw=(W-40)/vals.length;
+  const mn=Math.min(...vals,0),mx=Math.max(...vals,1);const Y=v=>H-30-(H-60)*(v-mn)/(mx-mn);
+  vals.forEach((v,i)=>{g.fillStyle='#4ade80';g.fillRect(20+i*bw+8,Y(v),bw-16,Y(mn)-Y(v));});
+  lvText(g,'blend: '+(a*100).toFixed(0)+'% standardised',16,24,'#fbbf24');});}
+
+// ---- Data leakage ----
+function s2leak(){const r=s2rng(5);const rows=[];
+  for(let i=0;i<200;i++){const inc=50+15*s2g(r);let y=inc>55?1:0;if(r()<0.1)y=1-y;rows.push({inc,y});}
+  return rows;}
+function simHtml_leak(){return `
+<p>Predict loan default from income. The column <b>refund_issued</b> is recorded only after the loan decision, so it is not available when a real prediction is made. Toggle it on to see what leakage does to the score.</p>
+<div class="mxbtns"><button id="lkT">Include refund_issued: off</button></div>
+<canvas id="lkc" width="520" height="200" style="background:#020617;border-radius:10px;max-width:100%"></canvas>
+<pre id="lkOut" class="gout"></pre>`;}
+function init_leak(){const R=s2leak();let on=false;const C=document.getElementById('lkc');
+  const draw=()=>{const g=C.getContext('2d'),W=C.width,H=C.height;g.fillStyle='#020617';g.fillRect(0,0,W,H);
+    const X=v=>20+(v-30)/40*(W-40);
+    R.forEach(r=>{g.beginPath();g.arc(X(r.inc),r.y?40:150,5,0,Math.PI*2);g.fillStyle=r.y?'#f472b6':'#38bdf8';g.fill();});
+    g.fillStyle='#94a3b8';g.font='12px sans-serif';g.fillText('default (top) / no default (bottom) by income',16,H-8);
+    const honest=R.filter(r=>(r.inc>55?1:0)===r.y).length/R.length;
+    const leaky=on?1:honest;
+    document.getElementById('lkOut').textContent=(on?'refund_issued is included.':'refund_issued is excluded (correct for prediction).')+
+      '\nrule using income only: accuracy = '+honest.toFixed(2)+'\n'+(on?'rule using refund_issued: accuracy = 1.00\nThis score is fake: refund_issued is only known after the default decision, so it cannot be used in real predictions.':'Turn it on to see the leaked score.');
+    document.getElementById('lkT').textContent='Include refund_issued: '+(on?'on':'off');};
+  document.getElementById('lkT').onclick=()=>{on=!on;draw();};draw();}
+function liveHtml_leak(){return LVCANVAS('lv_lk',640,150)+'<p>The red arrow shows the mistake: the outcome flows back into the training data as a feature. The honest path (grey) never sees the outcome.</p>';}
+function liveInit_leak(){liveRun('lv_lk',(g,c,t)=>{lvBg(g,c);const b=[['Application',60],['Decision',250],['Outcome',440]];
+  b.forEach(([n,x])=>{g.strokeStyle='#334155';g.lineWidth=2;g.strokeRect(x,25,150,50);lvText(g,n,x+30,56,'#e2e8f0');});
+  g.strokeStyle='#64748b';g.lineWidth=3;g.beginPath();g.moveTo(210,50);g.lineTo(250,50);g.stroke();g.beginPath();g.moveTo(400,50);g.lineTo(440,50);g.stroke();
+  const leakOn=(t%6)>3;
+  g.strokeStyle=leakOn?'#f472b6':'#334155';g.lineWidth=3;g.setLineDash([6,5]);g.beginPath();g.moveTo(515,80);g.bezierCurveTo(515,120,140,120,140,85);g.stroke();g.setLineDash([]);
+  lvText(g,leakOn?'leak: outcome is used as a feature':'honest: outcome is kept for scoring only',16,128,leakOn?'#f472b6':'#94a3b8');});}
+
+const MLINTRO={
+  id:"mlintro",name:"What machine learning is",stage:2,status:'ready',
+  prereq:["Data cleaning and exploration", "Statistics"],
+  next:["ML workflow"],
+  video:"videos/mlintro.mp4",
+  sim:false,
+  simHtml:simHtml_mlintro,simInit:init_mlintro,liveHtml:liveHtml_mlintro,liveInit:liveInit_mlintro,
+  theory:[
+    {h:"What it is and why it matters",p:"<p><b>Machine learning</b> is a way to get a computer to find a rule from examples, instead of writing the rule by hand. You show the program many cases with known answers, and it adjusts itself so its predictions match those answers.</p>"},
+    {h:"Notation",p:"<p>Each row of data is one example. Its inputs are the <b>features</b> <i>x</i>, and its known answer is the <b>label</b> <i>y</i>. A <b>model</b> <i>f</i> maps inputs to predictions:</p><div class=\"eq\">prediction = f(x) \u2248 y</div><p>Training chooses the model's parameters so that its predictions are close to the labels on the data it has seen.</p>"},
+    {h:"Types of learning",p:"<table class=\"cmp\"><tr><th>Type</th><th>Data you have</th><th>Goal</th><th>Example</th></tr><tr><td>Supervised</td><td>Inputs and labels</td><td>Predict the label for new inputs</td><td>Predict house price from area</td></tr><tr><td>Unsupervised</td><td>Inputs only</td><td>Find structure, such as groups</td><td>Group customers by buying habits</td></tr><tr><td>Reinforcement</td><td>Actions and rewards</td><td>Learn actions that earn the most reward</td><td>A program that learns to play a game</td></tr></table>"},
+    {h:"Worked example: a rule from five houses",p:"<p>Data: area (m\u00b2) and price (lakh). Suppose we guess the rule <b>price = 2.8 \u00d7 area</b>.</p><table class=\"cmp\"><tr><th>Area</th><th>Predicted (2.8 \u00d7 area)</th><th>Actual</th><th>Error</th></tr><tr><td>50</td><td>140</td><td>120</td><td>20</td></tr><tr><td>80</td><td>224</td><td>210</td><td>14</td></tr><tr><td>65</td><td>182</td><td>160</td><td>22</td></tr><tr><td>120</td><td>336</td><td>340</td><td>4</td></tr><tr><td>95</td><td>266</td><td>250</td><td>16</td></tr></table><p>Mean absolute error = (20 + 14 + 22 + 4 + 16) / 5 = 76 / 5 = <b>15.2</b>. Training means searching for the slope that makes this number as small as possible.</p>"},
+    {h:"Common mistakes",p:"<ul><li><b>Garbage in, garbage out</b>: a model cannot be better than its data.</li><li><b>Correlation is not cause</b>: a model can predict ice-cream sales from drowning counts without either causing the other.</li><li><b>Memorising instead of learning</b>: a model that scores perfectly on its training data may fail on new data (covered in Bias and variance).</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>Spam filters (supervised): labelled emails teach the filter what spam looks like.</li><li>Customer segments (unsupervised): groups found without labels, for marketing.</li><li>Game-playing agents (reinforcement): rewards for winning move the agent towards good play.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: the ML workflow, the sequence of steps that turns a question into a tested model.</p>"}
+  ],
+  quiz:[
+    {q:"A dataset has houses with their prices. What kind of learning is predicting the price for a new house?",opts:["Supervised", "Unsupervised", "Reinforcement"],a:0,why:"The prices are labels, so the goal is to predict a known kind of answer: supervised learning."},
+    {q:"In the house example, the mean absolute error of the rule 2.8 \u00d7 area is 15.2. What does training try to do?",opts:["Make this error as large as possible", "Find the rule with the smallest error on the data", "Ignore the error"],a:1,why:"Training searches for parameters that reduce the error on the training data."},
+    {q:"Ice-cream sales and drowning counts both rise in summer. Does a model that links them show that one causes the other?",opts:["Yes", "No, it shows correlation, not cause", "Only with enough data"],a:1,why:"Both are driven by a third factor, the weather. A model finds patterns, not causes."}
+  ],
+  code:"import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\narea = np.array([50, 80, 65, 120, 95]).reshape(-1, 1)\nprice = np.array([120, 210, 160, 340, 250])\n\nmodel = LinearRegression().fit(area, price)     # learn the rule from examples\nprint(\"learned slope:\", round(model.coef_[0], 2))\nprint(\"learned intercept:\", round(model.intercept_, 2))\nprint(\"prediction for 100 m2:\", round(model.predict([[100]])[0], 1))\n",
+  output:"learned slope: 3.14\nlearned intercept: -41.19\nprediction for 100 m2: 272.5"
+};
+
+const WORKFLOW={
+  id:"workflow",name:"ML workflow",stage:2,status:'ready',
+  prereq:["What machine learning is"],
+  next:["Bias and variance", "Evaluation metrics"],
+  video:"videos/workflow.mp4",
+  sim:false,
+  simHtml:simHtml_workflow,simInit:init_workflow,liveHtml:liveHtml_workflow,liveInit:liveInit_workflow,
+  theory:[
+    {h:"What it is and why it matters",p:"<p>A machine learning project is a sequence of steps. Skipping one, or doing them out of order, is the most common reason a model fails in real use. The workflow keeps the work honest: every step has a purpose and a check.</p>"},
+    {h:"The seven steps",p:"<table class=\"cmp\"><tr><th>Step</th><th>What you do</th><th>Check</th></tr><tr><td>1. Define the problem</td><td>State the question and what success means</td><td>Can someone act on the answer?</td></tr><tr><td>2. Prepare data</td><td>Collect, clean and explore (previous stage)</td><td>Missing values and outliers handled</td></tr><tr><td>3. Split</td><td>Separate training and test data</td><td>Test data is never used for training</td></tr><tr><td>4. Train</td><td>Fit the model on training data</td><td>Training error goes down</td></tr><tr><td>5. Evaluate</td><td>Score on the test data</td><td>Test score meets the target</td></tr><tr><td>6. Deploy</td><td>Put the model in use</td><td>It works on live inputs</td></tr><tr><td>7. Monitor</td><td>Track accuracy over time</td><td>Performance has not drifted</td></tr></table>"},
+    {h:"Worked example: splitting 1000 customers",p:"<p>You have 1000 customer records. A common split is 80% training and 20% test:</p><div class=\"eq\">training rows = 0.8 \u00d7 1000 = 800</div><div class=\"eq\">test rows = 1000 \u2212 800 = 200</div><p>The 200 test rows are locked away. You may look at their scores only after the model is final, otherwise the test score stops measuring real performance.</p>"},
+    {h:"Common mistakes",p:"<ul><li><b>Testing on training data</b>: a model scores high on data it has memorised. Always use separate test rows.</li><li><b>Peeking at the test set</b>: trying many models and choosing the one with the best test score makes that score too optimistic.</li><li><b>Forgetting monitoring</b>: customer behaviour changes, so a model that was right last year can be wrong this year.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>A bank defines the problem as 'which loan applicants will default within a year', then monitors defaults monthly.</li><li>A hospital checks a model on a new site before deploying it there.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: Bias and variance, which explains why a model can fail on new data even when it looks perfect on training data.</p>"}
+  ],
+  quiz:[
+    {q:"Which step comes right after training?",opts:["Deploy", "Evaluate on the test data", "Define the problem"],a:1,why:"You measure the model on held-back test data before deciding to deploy it."},
+    {q:"You have 500 rows and split 80/20. How many test rows are there?",opts:["100", "400", "80"],a:0,why:"20% of 500 is 0.2 \u00d7 500 = 100 test rows."},
+    {q:"Why must the test rows stay unused until the end?",opts:["So they can be deleted", "So the test score is an honest estimate of performance on new data", "Because test data is always smaller"],a:1,why:"Once test data influences choices, its score is no longer a fair check."}
+  ],
+  code:"from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\n\nX, y = load_iris(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)\nprint(\"training rows:\", len(X_train), \" test rows:\", len(X_test))\n\nmodel = LogisticRegression(max_iter=1000).fit(X_train, y_train)   # train\nprint(\"training accuracy:\", round(model.score(X_train, y_train), 3))\nprint(\"test accuracy:\", round(model.score(X_test, y_test), 3))     # evaluate\n",
+  output:"training rows: 120  test rows: 30\ntraining accuracy: 0.967\ntest accuracy: 1.0"
+};
+
+const BIASVAR={
+  id:"biasvar",name:"Bias and variance",stage:2,status:'ready',
+  prereq:["ML workflow"],
+  next:["Cross-validation and tuning"],
+  video:"videos/biasvar.mp4",
+  sim:false,
+  simHtml:simHtml_biasvar,simInit:init_biasvar,liveHtml:liveHtml_biasvar,liveInit:liveInit_biasvar,
+  theory:[
+    {h:"What it is and why it matters",p:"<p>Every model makes errors. Two kinds of error explain most failures. <b>Bias</b> is error from a model that is too simple to capture the pattern. <b>Variance</b> is error from a model that is so sensitive to the training data that it learns the noise as well.</p>"},
+    {h:"Notation",p:"<p>We measure error with the <b>mean squared error (MSE)</b>, the average of the squared differences between predictions and true values:</p><div class=\"eq\">MSE = (1 / n) \u00d7 \u03a3 (prediction \u2212 true value)\u00b2</div><p>Compute it on the <b>training</b> data and on the <b>test</b> data. Their gap shows the problem.</p>"},
+    {h:"Three situations",p:"<table class=\"cmp\"><tr><th>Situation</th><th>Training error</th><th>Test error</th><th>Diagnosis</th></tr><tr><td>Too simple (degree 1 line)</td><td>High</td><td>High</td><td>High bias, underfitting</td></tr><tr><td>Balanced (degree 3)</td><td>Low</td><td>Low</td><td>Good fit</td></tr><tr><td>Too flexible (degree 9)</td><td>Very low</td><td>High</td><td>High variance, overfitting</td></tr></table>"},
+    {h:"Worked example: fitting a noisy curve",p:"<p>Data: 30 noisy points from sin(2\u03c0x). Measured errors for three polynomial degrees:</p><table class=\"cmp\"><tr><th>Degree</th><th>Training MSE</th><th>Test MSE</th></tr><tr><td>1</td><td>0.303</td><td>0.267</td></tr><tr><td>3</td><td>0.051</td><td>0.050</td></tr><tr><td>9</td><td>0.018</td><td>0.067</td></tr></table><p>Degree 1 has high error on both sets (bias). Degree 9 has the lowest training error but a test error more than three times higher (variance). Degree 3 is the balance point.</p>"},
+    {h:"Common mistakes",p:"<ul><li><b>Judging by training error alone</b>: it always falls as the model gets more flexible.</li><li><b>Adding data to fix bias</b>: more data does not help a model that is too simple; a more flexible model does.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>Choosing how many features a house-price model uses.</li><li>Deciding how deep a decision tree may grow before it starts to memorise.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: Cross-validation and tuning, the standard way to choose a model's settings without touching the test set.</p>"}
+  ],
+  quiz:[
+    {q:"A model has high error on both training and test data. Which problem is this?",opts:["High bias (underfitting)", "High variance (overfitting)", "Data leakage"],a:0,why:"Being wrong on the data it learned from means the model is too simple."},
+    {q:"Training error is very low, but test error is much higher. What is this?",opts:["Underfitting", "Overfitting", "Perfect generalisation"],a:1,why:"The model memorised the training data and does not generalise."},
+    {q:"Which fix is most likely to help a model with high bias?",opts:["A more flexible model", "Removing the test set", "A simpler model"],a:0,why:"High bias means the model is too simple, so it needs more flexibility to capture the pattern."}
+  ],
+  code:"import numpy as np\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_squared_error\n\nrng = np.random.default_rng(0)\nx_train = rng.uniform(0, 1, 30).reshape(-1, 1)\ny_train = np.sin(2 * np.pi * x_train).ravel() + rng.normal(0, 0.2, 30)\nx_test = rng.uniform(0, 1, 200).reshape(-1, 1)\ny_test = np.sin(2 * np.pi * x_test).ravel() + rng.normal(0, 0.2, 200)\n\nfor degree in [1, 3, 9]:\n    poly = PolynomialFeatures(degree)\n    model = LinearRegression().fit(poly.fit_transform(x_train), y_train)\n    tr = mean_squared_error(y_train, model.predict(poly.transform(x_train)))\n    te = mean_squared_error(y_test, model.predict(poly.transform(x_test)))\n    print(f\"degree {degree}: train MSE {tr:.3f}, test MSE {te:.3f}\")\n",
+  output:"degree 1: train MSE 0.303, test MSE 0.267\ndegree 3: train MSE 0.051, test MSE 0.050\ndegree 9: train MSE 0.018, test MSE 0.067"
+};
+
+const CVTUNE={
+  id:"cv",name:"Cross-validation and tuning",stage:2,status:'ready',
+  prereq:["Bias and variance"],
+  next:["Data leakage"],
+  video:"videos/cv.mp4",
+  sim:false,
+  simHtml:simHtml_cv,simInit:init_cv,liveHtml:liveHtml_cv,liveInit:liveInit_cv,
+  theory:[
+    {h:"What it is and why it matters",p:"<p>One test split gives one score, and that score depends on which rows landed in the test set. <b>Cross-validation</b> repeats the train-and-test process on several different splits and averages the results. <b>Tuning</b> uses the same idea to choose settings, such as how strong a model's regularisation should be.</p>"},
+    {h:"K-fold cross-validation",p:"<p>Split the data into <i>K</i> equal parts called <b>folds</b>. Each fold takes a turn as the validation set while the other K \u2212 1 folds train the model. The final score is the average.</p><div class=\"eq\">CV score = (score\u2081 + score\u2082 + \u2026 + score_K) / K</div>"},
+    {h:"Worked example: five folds",p:"<p>Suppose five folds give these accuracies: 0.82, 0.79, 0.85, 0.80, 0.84.</p><div class=\"eq\">mean = (0.82 + 0.79 + 0.85 + 0.80 + 0.84) / 5 = 4.10 / 5 = 0.82</div><p>The spread is small (standard deviation about 0.026), so the model's performance is stable across splits. A large spread would be a warning sign.</p>"},
+    {h:"Tuning: trying settings fairly",p:"<p>To tune, run cross-validation for each candidate setting and pick the one with the best average. The test set is then used once, at the very end, to report the final score.</p><table class=\"cmp\"><tr><th>Setting C</th><th>CV accuracy</th></tr><tr><td>0.01</td><td>0.860</td></tr><tr><td>1</td><td>0.973</td></tr><tr><td>100</td><td>0.980</td></tr></table><p>Setting C = 100 has the highest average, so it is chosen. Scores come from the Iris dataset (150 flowers, 3 species), using the same 5-fold split as the code below.</p>"},
+    {h:"Common mistakes",p:"<ul><li><b>Tuning on the test set</b>: the score then describes the test set you tuned on, not new data.</li><li><b>Shuffling time series</b>: for data that is ordered in time, folds must respect time order.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>Choosing the depth of a decision tree or the number of neighbours for a classifier.</li><li>Comparing two algorithms fairly on the same folds.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: Data leakage, the error that quietly inflates these scores when information from the validation fold reaches the model.</p>"}
+  ],
+  quiz:[
+    {q:"With 5 folds, how many times is the model trained?",opts:["1", "5", "25"],a:1,why:"Each fold is the validation set once, so the model is trained five times."},
+    {q:"Why is the test set used only once, at the end?",opts:["It is too small to reuse", "Using it to choose settings makes its score optimistic", "It is required by law"],a:1,why:"Repeated use lets the test set shape the choices, so it no longer tests the model fairly."},
+    {q:"Five fold scores are 0.82, 0.79, 0.85, 0.80, 0.84. What is their mean?",opts:["0.82", "0.85", "0.80"],a:0,why:"The sum is 4.10, and 4.10 / 5 = 0.82."}
+  ],
+  code:"from sklearn.datasets import load_iris\nfrom sklearn.model_selection import cross_val_score, KFold, GridSearchCV\nfrom sklearn.linear_model import LogisticRegression\n\nX, y = load_iris(return_X_y=True)\nscores = cross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(5, shuffle=True, random_state=0))\nprint(\"fold scores:\", scores.round(3))\nprint(\"mean:\", round(scores.mean(), 3))\n\nsearch = GridSearchCV(LogisticRegression(max_iter=1000), {\"C\": [0.01, 1, 100]}, cv=5).fit(X, y)\nprint(\"best setting C:\", search.best_params_[\"C\"], \" CV score:\", round(search.best_score_, 3))\n",
+  output:"fold scores: [1.    0.833 1.    1.    0.933]\nmean: 0.953\nbest setting C: 100  CV score: 0.98"
+};
+
+const METRICS={
+  id:"metrics",name:"Evaluation metrics",stage:2,status:'ready',
+  prereq:["ML workflow"],
+  next:["Linear regression", "Logistic regression"],
+  video:"videos/metrics.mp4",
+  sim:false,
+  simHtml:simHtml_metrics,simInit:init_metrics,liveHtml:liveHtml_metrics,liveInit:liveInit_metrics,
+  theory:[
+    {h:"What it is and why it matters",p:"<p>A single accuracy number can hide serious failures. If only 1 in 100 transactions is fraud, a model that never flags fraud is 99% accurate and useless. <b>Evaluation metrics</b> show what kind of mistakes a classifier makes, and how many.</p>"},
+    {h:"The confusion matrix",p:"<table class=\"cmp\"><tr><th></th><th>Predicted spam</th><th>Predicted not spam</th></tr><tr><td><b>Actually spam</b></td><td>True positive (TP)</td><td>False negative (FN)</td></tr><tr><td><b>Actually not spam</b></td><td>False positive (FP)</td><td>True negative (TN)</td></tr></table>"},
+    {h:"The four key metrics",p:"<table class=\"cmp\"><tr><th>Metric</th><th>Formula</th><th>Question it answers</th></tr><tr><td>Accuracy</td><td>(TP + TN) / total</td><td>How often is the model right?</td></tr><tr><td>Precision</td><td>TP / (TP + FP)</td><td>Of the items flagged, how many were correct?</td></tr><tr><td>Recall</td><td>TP / (TP + FN)</td><td>Of the real positives, how many were found?</td></tr><tr><td>F1 score</td><td>2 \u00d7 precision \u00d7 recall / (precision + recall)</td><td>One balanced number</td></tr></table>"},
+    {h:"Worked example: 100 emails",p:"<p>20 emails are spam. The filter catches 15 of them, misses 5, and wrongly flags 4 good emails. So TP = 15, FN = 5, FP = 4, TN = 76.</p><div class=\"eq\">accuracy = (15 + 76) / 100 = 0.91</div><div class=\"eq\">precision = 15 / (15 + 4) = 15 / 19 = 0.789</div><div class=\"eq\">recall = 15 / (15 + 5) = 15 / 20 = 0.75</div><div class=\"eq\">F1 = 2 \u00d7 0.789 \u00d7 0.75 / (0.789 + 0.75) = 0.769</div><p>Accuracy looks strong, but one spam email in four gets through. That is why recall matters.</p>"},
+    {h:"Choosing a metric",p:"<ul><li>Missing a disease (false negative) is costly: favour <b>recall</b>.</li><li>Wrongly blocking a customer's email (false positive) is costly: favour <b>precision</b>.</li><li>Classes are very unbalanced: avoid accuracy alone and look at F1 or the confusion matrix.</li></ul>"},
+    {h:"Common mistakes",p:"<ul><li><b>Reporting accuracy on imbalanced data</b> without a baseline.</li><li><b>Comparing metrics on different test sets</b>: scores are only comparable on the same data.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>Fraud detection: recall is checked so that few frauds are missed.</li><li>Search results: precision is checked so that the top results are relevant.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: Feature engineering, how the inputs are prepared so that metrics improve for the right reasons.</p>"}
+  ],
+  quiz:[
+    {q:"A model flags 10 items and 8 are correct. What is its precision?",opts:["0.8", "0.5", "0.2"],a:0,why:"Precision = correct flags / all flags = 8 / 10 = 0.8."},
+    {q:"A cancer test must not miss patients. Which metric matters most?",opts:["Recall", "Precision", "Accuracy"],a:0,why:"Recall measures how many real cases are found, so missed cases (false negatives) reduce it."},
+    {q:"Using the example above, what is the number of false negatives?",opts:["4", "5", "15"],a:1,why:"The filter misses 5 of the 20 spam emails, so FN = 5."}
+  ],
+  code:"from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score\n\nactual    = [1] * 20 + [0] * 80          # 1 = spam\npredicted = [1] * 15 + [0] * 5 + [1] * 4 + [0] * 76\ntn, fp, fn, tp = confusion_matrix(actual, predicted).ravel()\nprint(\"TP, FP, FN, TN:\", tp, fp, fn, tn)\nprint(\"accuracy:\", accuracy_score(actual, predicted))\nprint(\"precision:\", round(precision_score(actual, predicted), 3))\nprint(\"recall:\", recall_score(actual, predicted))\nprint(\"F1:\", round(f1_score(actual, predicted), 3))\n",
+  output:"TP, FP, FN, TN: 15 4 5 76\naccuracy: 0.91\nprecision: 0.789\nrecall: 0.75\nF1: 0.769"
+};
+
+const FEATENG={
+  id:"feateng",name:"Feature engineering",stage:2,status:'ready',
+  prereq:["Data cleaning and exploration"],
+  next:["Data leakage"],
+  video:"videos/feateng.mp4",
+  sim:false,
+  simHtml:simHtml_feateng,simInit:init_feateng,liveHtml:liveHtml_feateng,liveInit:liveInit_feateng,
+  theory:[
+    {h:"What it is and why it matters",p:"<p>A model learns from its <b>features</b>, the columns it is given. <b>Feature engineering</b> changes or creates those columns so that the patterns are easier for the model to find. Good features often matter more than a fancier algorithm.</p>"},
+    {h:"Scaling: putting numbers on the same footing",p:"<p>Income in rupees and age in years are on very different scales, which can distort distance-based and gradient-based models. <b>Standardisation</b> converts each value to a z-score:</p><div class=\"eq\">z = (x \u2212 mean) / standard deviation</div><p>Worked example: values 10, 20, 30, 40. Mean = 25. Deviations are \u221215, \u22125, 5, 15. Population standard deviation = \u221a((225 + 25 + 25 + 225) / 4) = \u221a125 = 11.18.</p><table class=\"cmp\"><tr><th>x</th><th>z = (x \u2212 25) / 11.18</th></tr><tr><td>10</td><td>\u22121.342</td></tr><tr><td>20</td><td>\u22120.447</td></tr><tr><td>30</td><td>0.447</td></tr><tr><td>40</td><td>1.342</td></tr></table>"},
+    {h:"Encoding categories: one-hot",p:"<p>A model needs numbers, so a category such as city is turned into one column per value:</p><table class=\"cmp\"><tr><th>city</th><th>is_Pune</th><th>is_Delhi</th><th>is_Mumbai</th></tr><tr><td>Pune</td><td>1</td><td>0</td><td>0</td></tr><tr><td>Delhi</td><td>0</td><td>1</td><td>0</td></tr><tr><td>Pune</td><td>1</td><td>0</td><td>0</td></tr></table>"},
+    {h:"Transforming skewed values",p:"<p>Incomes are often skewed: a few very large values pull the average up. A <b>log transform</b> compresses large values. Example: log\u2081\u2080(1,000) = 3, log\u2081\u2080(100,000) = 5. A value that is 100 times larger moves only 2 steps on the log scale.</p>"},
+    {h:"Common mistakes",p:"<ul><li><b>Scaling before splitting</b>: the mean and standard deviation must come from training data only (see Data leakage).</li><li><b>Creating features from the outcome</b>: a feature that is only known after the event is cheating.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>Turning a timestamp into 'hour of day' and 'is weekend' so a model can see daily patterns.</li><li>Combining height and weight into body-mass index.</li></ul>"},
+    {h:"Where this leads next",p:"<p>Next: Data leakage, the most common way that a careless feature or a careless step makes a model look better than it is.</p>"}
+  ],
+  quiz:[
+    {q:"Values are 10, 20, 30, 40 with mean 25. What is the z-score of 40?",opts:["1.342", "0.447", "40"],a:0,why:"(40 \u2212 25) / 11.18 = 1.342."},
+    {q:"Why use one-hot encoding for city names?",opts:["It makes the names shorter", "A model needs numbers, and each city becomes its own yes/no column", "It removes duplicates"],a:1,why:"One-hot encoding turns a category into numeric columns without implying an order."},
+    {q:"A log transform is most useful when values are:",opts:["Skewed, with a few very large values", "All exactly the same", "Negative"],a:0,why:"The log shrinks large values, so a few extreme points stop dominating."}
+  ],
+  code:"import numpy as np\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder\n\nvalues = np.array([[10], [20], [30], [40]], dtype=float)\nprint(\"z-scores:\", StandardScaler().fit_transform(values).ravel().round(3))\n\ncities = np.array([[\"Pune\"], [\"Delhi\"], [\"Pune\"]])\nonehot = OneHotEncoder(sparse_output=False).fit_transform(cities)\nprint(\"one-hot columns:\", OneHotEncoder(sparse_output=False).fit(cities).categories_[0])\nprint(onehot)\n",
+  output:"z-scores: [-1.342 -0.447  0.447  1.342]\none-hot columns: ['Delhi' 'Pune']\n[[0. 1.]\n [1. 0.]\n [0. 1.]]"
+};
+
+const LEAK={
+  id:"leak",name:"Data leakage",stage:2,status:'ready',
+  prereq:["Feature engineering", "Cross-validation and tuning"],
+  next:[],
+  video:"videos/leak.mp4",
+  sim:false,
+  simHtml:simHtml_leak,simInit:init_leak,liveHtml:liveHtml_leak,liveInit:liveInit_leak,
+  theory:[
+    {h:"What it is and why it matters",p:"<p><b>Data leakage</b> happens when information that would not be available at prediction time reaches the model during training. The model then looks excellent in testing and fails in real use. Leakage is one of the most common causes of disappointing results in practice.</p>"},
+    {h:"Two common forms",p:"<table class=\"cmp\"><tr><th>Type</th><th>What goes wrong</th><th>Fix</th></tr><tr><td>Target leakage</td><td>A feature is only known after the outcome, such as 'refund issued' in a loan model</td><td>Use only information available at prediction time</td></tr><tr><td>Preparation leakage</td><td>The scaler or feature selection is fitted on all rows, including the test rows</td><td>Fit preparation steps on training data only, inside a pipeline</td></tr></table>"},
+    {h:"Worked example: pure noise",p:"<p>Take 100 rows with 1000 random features and random yes/no labels. The true accuracy of any model is about 50%. But if the 20 best features are chosen by looking at all 100 rows <i>before</i> splitting, cross-validation reports:</p><div class=\"eq\">leaky accuracy \u2248 0.88, honest accuracy \u2248 0.57</div><p>The 0.88 is fake: the features were chosen using the very labels that the test folds are scored against.</p>"},
+    {h:"The safe pattern",p:"<ol><li>Split the data first.</li><li>Fit the scaler, encoder and feature selection on the training part only.</li><li>Apply them to the test part without refitting.</li><li>Use a <b>pipeline</b> so that cross-validation repeats steps 2 and 3 inside each fold.</li></ol>"},
+    {h:"Common mistakes",p:"<ul><li>Filling missing values with the mean of the whole dataset.</li><li>Using an ID or timestamp that reveals the outcome.</li><li>Celebrating a score that is much higher than expected, without checking for leakage.</li></ul>"},
+    {h:"Real-world uses",p:"<ul><li>A credit model that includes the 'collections call' field, which exists only after default.</li><li>A medical model that includes the treatment given after diagnosis.</li></ul>"},
+    {h:"Where this leads next",p:"<p>You have now finished the core concepts of Stage 2. Next comes Stage 3, supervised learning, starting with Regularisation and Logistic regression.</p>"}
+  ],
+  quiz:[
+    {q:"A loan model includes 'refund issued', which is recorded only after the loan decision. What is this?",opts:["Target leakage", "Underfitting", "Normal practice"],a:0,why:"The feature carries information from after the outcome, so it leaks the answer."},
+    {q:"Where should a scaler be fitted to avoid leakage?",opts:["On all rows, before splitting", "On the training rows only", "On the test rows only"],a:1,why:"Fitting on training rows only keeps test information out of the model."},
+    {q:"Why does leaky selection on pure noise give 0.88 accuracy?",opts:["The features are very good", "The chosen features were picked using the labels the test folds are scored against", "The labels were not random"],a:1,why:"Selecting features with the labels before splitting lets the test folds influence the choice."}
+  ],
+  code:"import numpy as np\nfrom sklearn.datasets import make_classification\nfrom sklearn.feature_selection import SelectKBest, f_classif\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import make_pipeline\n\nrng = np.random.default_rng(0)\nX = rng.normal(size=(100, 1000))      # pure noise features\ny = rng.integers(0, 2, 100)           # random labels: true accuracy is 50%\n\n# Leaky: choose features using ALL labels before cross-validation\nX_leaky = SelectKBest(f_classif, k=20).fit(X, y).transform(X)\nleaky = cross_val_score(LogisticRegression(max_iter=1000), X_leaky, y, cv=5).mean()\n\n# Safe: the selection happens inside each fold, in a pipeline\nsafe = cross_val_score(make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000)), X, y, cv=5).mean()\n\nprint(\"leaky accuracy:\", round(leaky, 2))\nprint(\"honest accuracy:\", round(safe, 2))\n",
+  output:"leaky accuracy: 0.88\nhonest accuracy: 0.57"
+};
+
 function planned(id,name,stage,prereq,next){return{id,name,stage,status:'planned',prereq,next};}
 const STAGES=[
   {id:0,name:'Foundations',topics:[
@@ -1284,13 +1676,13 @@ const STAGES=[
     OPTIM
   ]},
   {id:2,name:'Core ML concepts',topics:[
-    planned('mlintro','What machine learning is',2,['Data cleaning and exploration','Statistics'],['ML workflow']),
-    planned('workflow','ML workflow',2,['What machine learning is'],['Bias and variance','Evaluation metrics']),
-    planned('biasvar','Bias and variance',2,['ML workflow'],['Cross-validation and tuning']),
-    planned('cv','Cross-validation and tuning',2,['Bias and variance'],['Data leakage']),
-    planned('metrics','Evaluation metrics',2,['ML workflow'],['Linear regression','Logistic regression']),
-    planned('feateng','Feature engineering',2,['Data cleaning and exploration'],['Data leakage']),
-    planned('leak','Data leakage',2,['Feature engineering','Cross-validation and tuning'],['Model interpretability'])
+    MLINTRO,
+    WORKFLOW,
+    BIASVAR,
+    CVTUNE,
+    METRICS,
+    FEATENG,
+    LEAK,
   ]},
   {id:3,name:'Supervised learning',topics:[
     LINREG,
